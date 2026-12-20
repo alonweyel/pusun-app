@@ -16,6 +16,8 @@ jobs:
 
       - name: Verify required files exist
         run: |
+          set -e
+          ls -la
           if [ ! -f MainActivity.kt ]; then
             echo "ERROR: MainActivity.kt not found in repository root!"
             exit 1
@@ -26,10 +28,19 @@ jobs:
           fi
           echo "All required source files found."
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
       - name: Generate Android Gradle Project Structure
         run: |
+          set -e
           mkdir -p app/src/main/java/com/example/pusuncontroller
           mkdir -p app/src/main/assets
+          mkdir -p gradle/wrapper
+
           cp MainActivity.kt app/src/main/java/com/example/pusuncontroller/MainActivity.kt
           cp pusun-pb-mini-pro.html app/src/main/assets/pusun-pb-mini-pro.html
 
@@ -129,11 +140,15 @@ jobs:
           </manifest>
           EOF
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
+          cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
+          networkTimeout=10000
+          validateDistributionUrl=true
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          EOF
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -141,7 +156,9 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set -e
+          gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
