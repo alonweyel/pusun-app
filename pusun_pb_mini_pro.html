@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pusun PB-Mini Pro — שלט מלא</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Heebo', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Sleek touch-friendly range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 26px;
+      width: 26px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 3px solid #ecfdf5;
+      margin-top: -9px;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.45);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.15);
+    }
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      background: #f59e0b;
+      border-color: #fffbeb;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+    }
+    input[type="range"].slider-sky::-webkit-slider-thumb {
+      background: #0ea5e9;
+      border-color: #f0f9ff;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.45);
+    }
+
+    @keyframes dashMove {
+      to { stroke-dashoffset: -24; }
+    }
+    .animate-dash {
+      stroke-dasharray: 6 6;
+      animation: dashMove 1s linear infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      75% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-28 selection:bg-emerald-500/30">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Critical Low Battery Banner (Hidden by default) -->
+  <div id="low-battery-banner" class="hidden bg-rose-600 text-white px-4 py-2.5 text-xs font-extrabold text-center shadow-lg">
+    ⚠️ אזהרת סוללה קריטית (<span id="low-batt-val">0</span>%) — טען את המכונה בהקדם כדי למנוע כיבוי פתאומי!
+  </div>
+
+  <!-- Fault Emergency Modal -->
+  <div id="fault-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <path d="M12 9v4"/><path d="M12 17h.01"/>
+          </svg>
+        </div>
+        <div>
+          <h3 id="fault-modal-title" class="text-base font-black text-rose-400">התראת תקלה!</h3>
+          <p class="text-[11px] text-slate-400">המכונה נעצרה אוטומטית להגנה</p>
+        </div>
+      </div>
+      <p id="fault-modal-msg" class="text-sm font-semibold text-slate-100 leading-relaxed bg-rose-950/40 border border-rose-500/30 rounded-xl p-3"></p>
+      <button id="btn-close-fault" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-black text-sm transition">
+        הבנתי, בדקתי את המכונה
+      </button>
+    </div>
+  </div>
+
+  <!-- Safety Status Checklist Modal -->
+  <div id="safety-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
+            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-black text-white">הגנות יצרן פעילות (Pusun PB9)</h3>
+            <p class="text-[11px] text-slate-400">תואם מלא ל-MainActivity5.java</p>
+          </div>
+        </div>
+        <button id="btn-close-safety" type="button" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <ul class="space-y-2.5 text-xs text-slate-200">
+        <li class="flex items-start gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <span class="text-emerald-400 font-black mt-0.5">✓</span>
+          <div><strong class="text-white">הגבלת תדירות לפי מצב:</strong> אלכסוני מותאם עד רמה 4, מצבי מהירות משתנה מובנים עד רמה 5 (ברירת מחדל 4), מצבים נעים עד רמה 8, נקודה קבועה עד רמה 10.</div>
+        </li>
+        <li class="flex items-start gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <span class="text-emerald-400 font-black mt-0.5">✓</span>
+          <div><strong class="text-white">הגנה דינמית בבונה הרצפים:</strong> מזהה אוטומטית הפרשי מהירות (&gt;15) ומגביל לרמה 4, או לרמה 7 בשינוי כיוון בלבד.</div>
+        </li>
+        <li class="flex items-start gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <span class="text-emerald-400 font-black mt-0.5">✓</span>
+          <div><strong class="text-white">גבולות מהירות וזווית קשיחים:</strong> זווית אופקית נעולה ל-420–2760 בלבד; מהירות קדמית 20–60, אחורית 90–140, ו-13 רמות יצרן מדויקות.</div>
+        </li>
+        <li class="flex items-start gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <span class="text-emerald-400 font-black mt-0.5">✓</span>
+          <div><strong class="text-white">עצירה אוטומטית בהחלפת מצב:</strong> מעבר לשונית או מצב בזמן שיגור מפעיל אוטומטית רצף עצירה מלא (107 → 126 → 103 → 102).</div>
+        </li>
+        <li class="flex items-start gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          <span class="text-emerald-400 font-black mt-0.5">✓</span>
+          <div><strong class="text-white">תור פקודות BLE מרווח:</strong> מרווח מינימלי של 90ms בין חבילות למניעת הצפת תקשורת ושמירה על סדר נקודות.</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-3.5">
+
+    <!-- 1. HEADER & CONNECTION BAR -->
+    <header class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+              <path d="M9.5 14.5 5 5l5 3 2-5 2 5 5-3-4.5 9.5"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold tracking-tight text-white truncate">Pusun PB-Mini Pro</h1>
+            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span id="status-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span id="status-text">מנותק</span>
+              </span>
+              <span id="battery-widget" class="hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-emerald-400 border border-slate-700">
+                <span class="flex items-end gap-[2px] h-3" aria-label="סוללה">
+                  <span id="batt-bar-1" class="w-1 h-1.5 rounded-sm bg-slate-600"></span>
+                  <span id="batt-bar-2" class="w-1 h-2 rounded-sm bg-slate-600"></span>
+                  <span id="batt-bar-3" class="w-1 h-2.5 rounded-sm bg-slate-600"></span>
+                  <span id="batt-bar-4" class="w-1 h-3 rounded-sm bg-slate-600"></span>
+                </span>
+                <span id="battery-text">--%</span>
+              </span>
+              <button id="btn-safety-pill" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition">
+                <span>הגנות יצרן פעילות ✓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-1.5 bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 rounded-xl cursor-pointer select-none shrink-0">
+          <input id="chk-demo-mode" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-0" />
+          <span class="text-[11px] font-bold text-sky-300">הדגמה</span>
+        </label>
+      </div>
+
+      <div class="mt-3 grid grid-cols-3 gap-2">
+        <button id="btn-connect" type="button" class="col-span-2 py-2.5 px-3 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 7 10 10-5 5V2l5 5L7 17"/>
+          </svg>
+          <span id="btn-connect-text">התחבר למכונה (PB)</span>
+        </button>
+        <button id="btn-scan-all" type="button" class="py-2.5 px-2 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 border border-slate-700 transition">
+          סרוק הכל
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. GLOBAL PERSISTENT CONTROLS -->
+    <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 space-y-3 shadow-lg">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-slate-200">קצב שיגור (תדירות)</span>
+            <span id="global-freq-sec" class="mr-1.5 text-[11px] font-semibold text-slate-400">(~3.0 שנ' לכדור)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-freq-dec" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-bold text-base flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed">−</button>
+            <span id="global-freq-val" class="text-sm font-extrabold text-sky-400 min-w-[54px] text-center">רמה 4</span>
+            <button id="btn-freq-inc" type="button" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-bold text-base flex items-center justify-center disabled:opacity-35 disabled:cursor-not-allowed">+</button>
+          </div>
+        </div>
+
+        <div class="relative pt-1 pb-1" dir="ltr">
+          <div id="freq-limit-overlay" class="hidden pointer-events-none absolute top-[11px] right-0 h-[10px] rounded-r-full bg-rose-500/35 border-l-2 border-rose-400 z-10"></div>
+          <input id="global-freq" type="range" min="1" max="10" step="1" value="4" class="relative z-20 w-full slider-sky" dir="ltr" />
+          <div class="flex justify-between text-[10px] text-slate-500 mt-1 px-0.5">
+            <span>1 (איטי)</span>
+            <span id="freq-max-tick" class="text-amber-400 font-bold">מקס' מותר: 4</span>
+            <span>10 (מהיר)</span>
+          </div>
+        </div>
+
+        <div id="motor-protect-banner" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
+          <svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4"/><path d="M12 16h.01"/>
+          </svg>
+          <span id="motor-protect-text">הגנת מנועים פעילה: התדירות מוגבלת אוטומטית עד רמה 4 במצב אלכסוני</span>
+        </div>
+      </div>
+
+      <div class="pt-1 border-t border-slate-800/80">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold text-slate-200">כמות כדורים לסט</span>
+          <span id="ball-count-label" class="text-[11px] font-bold text-emerald-400">רצוף (ללא הגבלה)</span>
+        </div>
+        <div id="ball-count-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+    </section>
+
+    <!-- 3. FOUR-TAB NAVIGATION -->
+    <nav class="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+      <button type="button" data-tab="diag" class="tab-btn py-2 px-1 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow">אלכסוני</button>
+      <button type="button" data-tab="original" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">מצבים מקוריים</button>
+      <button type="button" data-tab="custom" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">בונה רצפים</button>
+      <button type="button" data-tab="settings" class="tab-btn py-2 px-1 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white">הגדרות ויומן</button>
+    </nav>
+
+    <!-- TAB 1: SIGNATURE DIAGONAL DRILL -->
+    <main id="panel-diag" class="tab-panel space-y-3.5">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">תרגיל אלכסוני (עמוק ↔ רשת)</h2>
+            <p class="text-[11px] text-slate-400">כדור 1 גבוה ועמוק, כדור 2 קצר לפינה הנגדית</p>
+          </div>
+          <button id="btn-swap-sides" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-bold text-emerald-400 transition flex items-center gap-1 shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/>
+              <path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+            </svg>
+            החלף צדדים
+          </button>
+        </div>
+
+        <div class="rounded-xl overflow-hidden bg-emerald-950/60 border border-emerald-800/50">
+          <svg viewBox="0 0 320 225" class="w-full h-auto block">
+            <rect x="20" y="12" width="280" height="172" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="2" />
+            <line x1="42" y1="12" x2="42" y2="184" stroke="#34d399" stroke-width="1" stroke-opacity="0.5" />
+            <line x1="278" y1="12" x2="278" y2="184" stroke="#34d399" stroke-width="1" stroke-opacity="0.5" />
+            <line x1="20" y1="34" x2="300" y2="34" stroke="#34d399" stroke-width="1" stroke-opacity="0.5" />
+            <line x1="20" y1="138" x2="300" y2="138" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.7" />
+            <line x1="160" y1="12" x2="160" y2="138" stroke="#34d399" stroke-width="1" stroke-opacity="0.5" />
+            <line x1="12" y1="184" x2="308" y2="184" stroke="#f8fafc" stroke-width="3" stroke-dasharray="4 3" />
+            <text x="160" y="177" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="600">רשת</text>
+            <text x="160" y="26" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="600">קו אחורי (עמוק)</text>
+            <rect x="144" y="193" width="32" height="20" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+            <circle cx="160" cy="203" r="3.5" fill="#10b981" />
+            <path id="diag-path-1" d="M 160 193 Q 110 110 70 36" fill="none" stroke="#10b981" stroke-width="2.5" class="animate-dash" />
+            <path id="diag-path-2" d="M 160 193 Q 210 165 250 152" fill="none" stroke="#f59e0b" stroke-width="2.5" class="animate-dash" />
+            <g id="diag-ball-1" transform="translate(70, 36)">
+              <circle r="13" fill="#10b981" fill-opacity="0.25" class="pulse-ring" />
+              <circle r="11" fill="#10b981" stroke="#ecfdf5" stroke-width="2" />
+              <text y="4" text-anchor="middle" fill="#022c22" font-size="12" font-weight="900">1</text>
+            </g>
+            <g id="diag-ball-2" transform="translate(250, 152)">
+              <circle r="13" fill="#f59e0b" fill-opacity="0.25" class="pulse-ring" />
+              <circle r="11" fill="#f59e0b" stroke="#fffbeb" stroke-width="2" />
+              <text y="4" text-anchor="middle" fill="#451a03" font-size="12" font-weight="900">2</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Ball 1 Card -->
+      <section class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center">1</span>
+            <h3 class="font-bold text-sm text-white">כדור 1 — עמוק וגבוה</h3>
+          </div>
+          <span id="b1-summary" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300">שמאל • מהירות 120</span>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-400">כיוון אופקי (ימין / שמאל)</span>
+            <span id="b1-lr-val" class="text-emerald-400 font-mono font-bold">750</span>
+          </div>
+          <input id="b1-lr" type="range" min="420" max="2760" step="10" value="750" class="w-full" dir="ltr" />
+          <div class="flex justify-between text-[10px] text-slate-500" dir="ltr"><span>שמאל</span><span>מרכז</span><span>ימין</span></div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-400">מהירות שיגור אחורית (90–140)</span>
+            <span id="b1-spd-val" class="text-emerald-400 font-mono font-bold">120</span>
+          </div>
+          <input id="b1-spd" type="range" min="90" max="140" step="5" value="120" class="w-full" dir="ltr" />
+        </div>
+      </section>
+
+      <!-- Ball 2 Card -->
+      <section class="bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center">2</span>
+            <h3 class="font-bold text-sm text-white">כדור 2 — דרופ קצר לרשת</h3>
+          </div>
+          <span id="b2-summary" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300">ימין • מהירות 35</span>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-400">כיוון אופקי (ימין / שמאל)</span>
+            <span id="b2-lr-val" class="text-amber-400 font-mono font-bold">2400</span>
+          </div>
+          <input id="b2-lr" type="range" min="420" max="2760" step="10" value="2400" class="w-full slider-amber" dir="ltr" />
+          <div class="flex justify-between text-[10px] text-slate-500" dir="ltr"><span>שמאל</span><span>מרכז</span><span>ימין</span></div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="text-slate-400">מהירות שיגור קדמית (20–60)</span>
+            <span id="b2-spd-val" class="text-amber-400 font-mono font-bold">35</span>
+          </div>
+          <input id="b2-spd" type="range" min="20" max="60" step="5" value="35" class="w-full slider-amber" dir="ltr" />
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: ORIGINAL MODES -->
+    <main id="panel-original" class="tab-panel hidden space-y-3.5">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+        <div class="text-xs font-bold text-slate-400 mb-2">בחר מצב מובנה (Pusun PB9):</div>
+        <div id="orig-mode-grid" class="grid grid-cols-2 gap-2"></div>
+      </section>
+
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="orig-mode-title" class="text-sm font-extrabold text-white">נקודה קבועה</h2>
+          <span id="orig-mode-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300">PB9</span>
+        </div>
+        <div class="rounded-xl overflow-hidden bg-emerald-950/60 border border-emerald-800/50">
+          <svg id="orig-court-svg" viewBox="0 0 320 215" class="w-full h-auto block">
+            <rect x="20" y="10" width="280" height="168" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="2" />
+            <line x1="42" y1="10" x2="42" y2="178" stroke="#34d399" stroke-width="1" stroke-opacity="0.45" />
+            <line x1="278" y1="10" x2="278" y2="178" stroke="#34d399" stroke-width="1" stroke-opacity="0.45" />
+            <line x1="20" y1="32" x2="300" y2="32" stroke="#34d399" stroke-width="1" stroke-opacity="0.45" />
+            <line x1="20" y1="134" x2="300" y2="134" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.65" />
+            <line x1="160" y1="10" x2="160" y2="134" stroke="#34d399" stroke-width="1" stroke-opacity="0.45" />
+            <line x1="12" y1="178" x2="308" y2="178" stroke="#f8fafc" stroke-width="3" stroke-dasharray="4 3" />
+            <rect x="144" y="186" width="32" height="20" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+            <circle cx="160" cy="196" r="3.5" fill="#10b981" />
+            <g id="orig-court-targets"></g>
+          </svg>
+        </div>
+      </section>
+
+      <section id="orig-mode-controls" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3.5"></section>
+    </main>
+
+    <!-- TAB 3: CUSTOM SEQUENCE BUILDER -->
+    <main id="panel-custom" class="tab-panel hidden space-y-3.5">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-extrabold text-white">מפת הרצף המותאם</h2>
+          <button id="btn-add-custom-ball" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-400 text-xs font-bold transition">
+            + הוסף כדור (עד 8)
+          </button>
+        </div>
+        <div class="rounded-xl overflow-hidden bg-emerald-950/60 border border-emerald-800/50">
+          <svg viewBox="0 0 320 205" class="w-full h-auto block">
+            <rect x="20" y="10" width="280" height="162" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="2" />
+            <line x1="20" y1="130" x2="300" y2="130" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.65" />
+            <line x1="160" y1="10" x2="160" y2="130" stroke="#34d399" stroke-width="1" stroke-opacity="0.45" />
+            <line x1="12" y1="172" x2="308" y2="172" stroke="#f8fafc" stroke-width="3" stroke-dasharray="4 3" />
+            <rect x="144" y="180" width="32" height="18" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+            <g id="custom-court-targets"></g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div class="text-xs font-bold text-slate-300">תבניות שמורות (Presets)</div>
+        <div class="flex gap-2">
+          <input id="preset-name-input" type="text" placeholder="שם התרגיל לשמירה..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button id="btn-save-preset" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">שמור</button>
+        </div>
+        <div id="presets-list" class="flex flex-wrap gap-1.5"></div>
+      </section>
+
+      <div id="custom-balls-container" class="space-y-2.5"></div>
+    </main>
+
+    <!-- TAB 4: SETTINGS & BLE DEBUG LOG -->
+    <main id="panel-settings" class="tab-panel hidden space-y-3.5">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <h2 class="text-sm font-extrabold text-white">הגדרות פרוטוקול וכיול</h2>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-200">מצב פרוטוקול מהירות משתנה (PB9)</div>
+            <div class="text-[11px] text-slate-400">פעיל: <code class="text-emerald-400">cmd 106, 7</code> | כבוי (ישן): <code class="text-amber-400">cmd 106, 5</code></div>
+          </div>
+          <input id="chk-pb9-mode" type="checkbox" checked class="w-5 h-5 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-0" />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-800">
+          <div>
+            <div class="text-xs font-bold text-slate-200">היפוך כיוון אופקי (ימין ↔ שמאל)</div>
+            <div class="text-[11px] text-slate-400">הפעל אם המכונה יורה לצד ההפוך מהמפה</div>
+          </div>
+          <input id="chk-invert-lr" type="checkbox" class="w-5 h-5 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-0" />
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-800">
+          <div>
+            <div class="text-xs font-bold text-slate-200">התאמת נקודות לתרגיל אלכסוני/מותאם</div>
+            <div class="text-[11px] text-slate-400">שולח כיוון אופקי + עדכון נקודות 1–10 ב-PB9 לפני הפעלה</div>
+          </div>
+          <input id="chk-sync-base-pts" type="checkbox" checked class="w-5 h-5 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-0" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex gap-2">
+          <button id="btn-check-battery" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 transition">
+            בדוק סוללה עכשיו (cmd 103)
+          </button>
+          <button id="btn-reinit-pb9" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-400 transition">
+            אתחל נקודות בסיס (PB9)
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 space-y-2">
+          <div class="text-xs font-bold text-slate-300">סימולציית התראות בטיחות (בדיקה)</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-sim-wheel" type="button" class="py-2 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-[11px] font-bold text-rose-300 transition">תקלת גלגלים</button>
+            <button id="btn-sim-jam" type="button" class="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-[11px] font-bold text-amber-300 transition">תקיעת כדור</button>
+            <button id="btn-sim-batt" type="button" class="py-2 px-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-[11px] font-bold text-sky-300 transition">סוללה 25%</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-slate-200">יומן תקשורת Bluetooth (HEX)</h3>
+          <div class="flex gap-1.5">
+            <button id="btn-copy-log" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition">העתק</button>
+            <button id="btn-clear-log" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-rose-400 transition">נקה</button>
+          </div>
+        </div>
+        <div id="debug-log" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 h-44 overflow-y-auto font-mono text-[11px] space-y-1 text-slate-400" dir="ltr">
+          <div class="text-slate-500">// מוכן לחיבור או למצב הדגמה...</div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- STICKY PERSISTENT START / STOP FOOTER -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-4 py-3">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-2.5">
+      <button id="btn-global-start" type="button" class="col-span-3 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.97] text-slate-950 font-black text-base shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span id="btn-global-start-text">התחל שיגור</span>
+      </button>
+      <button id="btn-global-stop" type="button" class="col-span-2 py-3.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-[0.97] text-white font-black text-base shadow-lg shadow-rose-600/25 transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        עצור
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const UUIDS = {
+      PRIMARY_SERVICE: '0000fff0-0000-1000-8000-00805f9b34fb',
+      PRIMARY_WRITE:   '0000fff2-0000-1000-8000-00805f9b34fb',
+      PRIMARY_NOTIFY:  '0000fff1-0000-1000-8000-00805f9b34fb',
+      FALLBACK_WRITE_SERVICE:  '0000ffe5-0000-1000-8000-00805f9b34fb',
+      FALLBACK_WRITE_CHAR:     '0000ffe9-0000-1000-8000-00805f9b34fb',
+      FALLBACK_NOTIFY_SERVICE: '0000ffe0-0000-1000-8000-00805f9b34fb',
+      FALLBACK_NOTIFY_CHAR:    '0000ffe4-0000-1000-8000-00805f9b34fb'
+    };
+
+    const FREQUENT_NUMS_PB9 = [90, 70, 48, 38, 30, 26, 22, 16, 12, 8];
+    const FREQUENT_NUMS_LEGACY = [50, 42, 35, 30, 27, 24, 22, 18, 15, 11];
+    const FREQ_SECONDS = [7.0, 5.5, 4.0, 3.0, 2.4, 2.1, 1.8, 1.4, 1.1, 0.8];
+    const VELO_NUMS = [50, 60, 70, 90, 110, 130, 135, 145, 155, 165, 175, 185, 195];
+    const VELO_DISPLAY = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140];
+    const BALL_COUNTS = [
+      { val: 0, label: 'רצוף' },
+      { val: 8, label: '8' },
+      { val: 10, label: '10' },
+      { val: 12, label: '12' },
+      { val: 16, label: '16' },
+      { val: 18, label: '18' },
+      { val: 20, label: '20' },
+      { val: 24, label: '24' },
+      { val: 30, label: '30' }
+    ];
+
+    const FIXED_UD = 3000;
+    const PB9_BASE_POINTS = [
+      { lr: 660,  ud: FIXED_UD, speed: 45 },
+      { lr: 1120, ud: FIXED_UD, speed: 45 },
+      { lr: 1590, ud: FIXED_UD, speed: 45 },
+      { lr: 2050, ud: FIXED_UD, speed: 45 },
+      { lr: 2520, ud: FIXED_UD, speed: 45 },
+      { lr: 980,  ud: FIXED_UD, speed: 150 },
+      { lr: 1100, ud: FIXED_UD, speed: 150 },
+      { lr: 1590, ud: FIXED_UD, speed: 150 },
+      { lr: 2080, ud: FIXED_UD, speed: 150 },
+      { lr: 2200, ud: FIXED_UD, speed: 150 }
+    ];
+
+    let bleDevice = null;
+    let bleServer = null;
+    let writeChar = null;
+    let notifyChar = null;
+    let isConnected = false;
+    const writeQueue = [];
+    let isWriting = false;
+
+    const state = {
+      activeTab: 'diag',
+      isRunning: false,
+      freqLevel: 4,
+      ballCount: 0,
+      pb9Mode: true,
+      invertLR: false,
+      syncBasePts: true,
+      demoMode: true,
+
+      origMode: 'fixed',
+      globalSpeedIdx: 6,
+      fixedLR: 1590,
+      twoLineSub: 'medium',
+      vertSub: 'deeplight',
+      vertLR: 1590,
+      vertBackSpeed: 120,
+      vertFrontSpeed: 35,
+      fullRandomSwing: true,
+      crossPattern: 1,
+      crossBackSpeed: 120,
+      crossFrontSpeed: 40,
+      frontRowSpeed: 35,
+      backRowSpeed: 110,
+      gridSequence: [6, 5, 10, 1],
+
+      customBalls: [
+        { lr: 750,  speed: 120 },
+        { lr: 2400, speed: 35 },
+        { lr: 2400, speed: 120 },
+        { lr: 750,  speed: 35 }
+      ]
+    };
+
+    const PRESETS_KEY = 'pusun_pb9_custom_presets_v2';
+
+    function clampLR(lr) {
+      return Math.max(420, Math.min(2760, Math.round(lr)));
+    }
+
+    function applyInvertLR(lr) {
+      const clamped = clampLR(lr);
+      return state.invertLR ? clampLR(3180 - clamped) : clamped;
+    }
+
+    function getActiveFreqTable() {
+      return state.pb9Mode ? FREQUENT_NUMS_PB9 : FREQUENT_NUMS_LEGACY;
+    }
+
+    function displaySpeedToRaw(disp) {
+      const clamped = Math.max(20, Math.min(140, disp));
+      return Math.round(50 + ((clamped - 20) * (195 - 50)) / 120);
+    }
+
+    function buildPacket(cmd, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, b7 = 0, customXor = null) {
+      const bytes = [
+        0xAA,
+        cmd & 0xFF,
+        b2 & 0xFF,
+        b3 & 0xFF,
+        b4 & 0xFF,
+        b5 & 0xFF,
+        b6 & 0xFF,
+        b7 & 0xFF,
+        0,
+        0xA5
+      ];
+      bytes[8] = customXor !== null
+        ? (customXor & 0xFF)
+        : (bytes[1] ^ bytes[2] ^ bytes[3] ^ bytes[4] ^ bytes[5] ^ bytes[6] ^ bytes[7]) & 0xFF;
+      return new Uint8Array(bytes);
+    }
+
+    function buildPointPacket(ptIdx, lr, rawSpeed) {
+      const finalLR = applyInvertLR(lr);
+      return buildPacket(
+        ptIdx,
+        (finalLR >> 8) & 0xFF, finalLR & 0xFF,
+        (FIXED_UD >> 8) & 0xFF, FIXED_UD & 0xFF,
+        (rawSpeed >> 8) & 0xFF, rawSpeed & 0xFF
+      );
+    }
+
+    function toHex(uint8Arr) {
+      return Array.from(uint8Arr).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+    }
+
+    // Increased spacing (95ms default) so PB9 firmware never drops point/sequence packets
+    function enqueuePacket(packet, label = '', delayAfterMs = 95) {
+      writeQueue.push({ packet, label, delayAfterMs: Math.max(85, delayAfterMs) });
+      processQueue();
+    }
+
+    async function processQueue() {
+      if (isWriting || writeQueue.length === 0) return;
+      isWriting = true;
+      while (writeQueue.length > 0) {
+        const { packet, label, delayAfterMs } = writeQueue.shift();
+        const hex = toHex(packet);
+        if (isConnected && window.AndroidBLE) {
+          try {
+            window.AndroidBLE.writeHex(hex.replace(/\s+/g, ''));
+            addDebugLog(`NATIVE TX [${label}]: ${hex}`, 'tx');
+          } catch (err) {
+            addDebugLog(`NATIVE ERR [${label}]: ${err.message}`, 'err');
+          }
+        } else if (isConnected && writeChar) {
+          try {
+            if (writeChar.properties && writeChar.properties.writeWithoutResponse) {
+              await writeChar.writeValueWithoutResponse(packet);
+            } else {
+              await writeChar.writeValue(packet);
+            }
+            addDebugLog(`TX [${label}]: ${hex}`, 'tx');
+          } catch (err) {
+            addDebugLog(`ERR [${label}]: ${err.message}`, 'err');
+          }
+        } else if (state.demoMode) {
+          addDebugLog(`DEMO TX [${label}]: ${hex}`, 'demo');
+        } else {
+          addDebugLog(`SKIP (מנותק) [${label}]: ${hex}`, 'err');
+        }
+        await new Promise(r => setTimeout(r, delayAfterMs));
+      }
+      isWriting = false;
+    }
+
+    // Native Android Bridge Callbacks
+    window.onNativeBleConnected = function (deviceName, protocolName) {
+      isConnected = true;
+      updateConnectionUI(true, deviceName || 'Pusun PB');
+      addDebugLog(`Native Connected! ${protocolName}`, 'info');
+      showToast(`התחברת ל-${deviceName || 'מכונה'}`, 'success');
+      runPB9InitSequence();
+    };
+
+    window.onNativeBleDisconnected = function () {
+      onDisconnected();
+    };
+
+    window.onNativeBleNotify = function (hexStr) {
+      const clean = (hexStr || '').replace(/[^0-9A-Fa-f]/g, '');
+      if (clean.length < 2) return;
+      const bytes = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = parseInt(clean.substr(i * 2, 2), 16);
+      }
+      processIncomingBleBytes(bytes);
+    };
+
+    window.onNativeBleError = function (msg) {
+      setConnectingUI(false);
+      addDebugLog(`Native BLE Error: ${msg}`, 'err');
+      showToast(msg, 'error');
+    };
+
+    window.onNativeBleLog = function (msg, type) {
+      addDebugLog(msg, type || 'info');
+    };
+
+    async function connectBLE(acceptAll = false) {
+      if (isConnected) {
+        disconnectBLE();
+        return;
+      }
+
+      if (window.AndroidBLE) {
+        setConnectingUI(true);
+        addDebugLog(acceptAll ? 'Native scan (all devices)...' : 'Native scan (PB* devices)...', 'info');
+        window.AndroidBLE.scanAndConnect(!!acceptAll);
+        return;
+      }
+
+      if (!navigator.bluetooth) {
+        showToast('הדפדפן לא תומך ב-Web Bluetooth. פתח ב-Chrome באנדרואיד או דרך ה-APK.', 'error');
+        return;
+      }
+
+      const options = {
+        optionalServices: [
+          UUIDS.PRIMARY_SERVICE,
+          UUIDS.FALLBACK_WRITE_SERVICE,
+          UUIDS.FALLBACK_NOTIFY_SERVICE
+        ]
+      };
+      if (acceptAll) options.acceptAllDevices = true;
+      else options.filters = [{ namePrefix: 'PB' }];
+
+      try {
+        setConnectingUI(true);
+        bleDevice = await navigator.bluetooth.requestDevice(options);
+        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+        bleServer = await bleDevice.gatt.connect();
+
+        let protocolName = '';
+        try {
+          const svc = await bleServer.getPrimaryService(UUIDS.PRIMARY_SERVICE);
+          writeChar = await svc.getCharacteristic(UUIDS.PRIMARY_WRITE);
+          try { notifyChar = await svc.getCharacteristic(UUIDS.PRIMARY_NOTIFY); } catch (_) { notifyChar = null; }
+          protocolName = 'PB9 (FFF0/FFF2)';
+        } catch (_) {
+          const wSvc = await bleServer.getPrimaryService(UUIDS.FALLBACK_WRITE_SERVICE);
+          writeChar = await wSvc.getCharacteristic(UUIDS.FALLBACK_WRITE_CHAR);
+          try {
+            const nSvc = await bleServer.getPrimaryService(UUIDS.FALLBACK_NOTIFY_SERVICE);
+            notifyChar = await nSvc.getCharacteristic(UUIDS.FALLBACK_NOTIFY_CHAR);
+          } catch (_) { notifyChar = null; }
+          protocolName = 'PB Fallback (FFE5/FFE9)';
+        }
+
+        isConnected = true;
+        updateConnectionUI(true, bleDevice.name || 'Pusun PB');
+        addDebugLog(`Connected! ${protocolName}`, 'info');
+        showToast(`התחברת ל-${bleDevice.name || 'מכונה'}`, 'success');
+
+        if (notifyChar) {
+          await notifyChar.startNotifications();
+          notifyChar.addEventListener('characteristicvaluechanged', handleNotification);
+        }
+
+        runPB9InitSequence();
+      } catch (err) {
+        setConnectingUI(false);
+        if (err.name !== 'NotFoundError') {
+          addDebugLog(`Connect error: ${err.message}`, 'err');
+          showToast('שגיאת חיבור: ' + err.message, 'error');
+        }
+      }
+    }
+
+    function runPB9InitSequence() {
+      PB9_BASE_POINTS.forEach((pt, idx) => {
+        enqueuePacket(buildPointPacket(idx + 1, pt.lr, pt.speed), `Init Pt ${idx + 1}`, 95);
+      });
+      const spd = VELO_NUMS[state.globalSpeedIdx];
+      enqueuePacket(buildPacket(99, spd), `Init Speed (${spd})`, 95);
+      const frq = getActiveFreqTable()[state.freqLevel - 1];
+      enqueuePacket(buildPacket(97, frq), `Init Freq (${frq})`, 95);
+      enqueuePacket(new Uint8Array([0xAA, 100, (2520 >> 8) & 0xFF, 2520 & 0xFF, (660 >> 8) & 0xFF, 660 & 0xFF, 0, 0, 1, 0xA5]), 'Init LR Limits', 95);
+      enqueuePacket(new Uint8Array([0xAA, 101, (3000 >> 8) & 0xFF, 3000 & 0xFF, (500 >> 8) & 0xFF, 500 & 0xFF, 0, 0, 1, 0xA5]), 'Init UD Limits', 95);
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+      enqueuePacket(new Uint8Array([0xAA, 122, 34, 32, 160, 40, 0, 0, 122, 0xA5]), 'Init VarVelo A', 95);
+      enqueuePacket(new Uint8Array([0xAA, 122, 35, 33, 160, 40, 0, 0, 122, 0xA5]), 'Init VarVelo B', 95);
+      enqueuePacket(new Uint8Array([0xAA, 103, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Battery Check', 95);
+    }
+
+    function disconnectBLE() {
+      if (window.AndroidBLE) {
+        window.AndroidBLE.disconnect();
+        onDisconnected();
+        return;
+      }
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
+      }
+      onDisconnected();
+    }
+
+    function onDisconnected() {
+      isConnected = false;
+      state.isRunning = false;
+      updateRunningUI();
+      writeChar = null;
+      notifyChar = null;
+      updateConnectionUI(false);
+      addDebugLog('Disconnected', 'info');
+    }
+
+    function handleNotification(event) {
+      const data = new Uint8Array(event.target.value.buffer);
+      processIncomingBleBytes(data);
+    }
+
+    function processIncomingBleBytes(data) {
+      addDebugLog(`RX: ${toHex(data)}`, 'rx');
+      if (data.length > 2 && data[1] === 3) {
+        updateBatteryUI(data[2]);
+      }
+      if (data.length > 2 && data[1] === 94) {
+        triggerFaultProtection(data[2]);
+      }
+    }
+
+    function triggerFaultProtection(code) {
+      state.isRunning = false;
+      updateRunningUI();
+      enqueuePacket(new Uint8Array([0xAA, 107, 0, 0, 0, 0, 0, 0, 107, 0xA5]), 'EMERGENCY STOP', 95);
+      enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'Emergency Motor Reset', 95);
+
+      const modal = document.getElementById('fault-modal');
+      const title = document.getElementById('fault-modal-title');
+      const msg = document.getElementById('fault-modal-msg');
+
+      if (code === 1) {
+        title.textContent = 'תקלת גלגלי שיגור (קוד 1)';
+        msg.textContent = 'תקלת גלגלי שיגור! המכונה נעצרה אוטומטית. בדוק שאין כדור תקוע בגלגלים.';
+      } else {
+        title.textContent = `תקלת שער / תקיעת כדור (קוד ${code})`;
+        msg.textContent = 'תקלת שער / תקיעת כדור! המכונה נעצרה אוטומטית. שחרר את הכדור התקוע לפני המשך.';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function updateBatteryUI(val) {
+      const widget = document.getElementById('battery-widget');
+      const txt = document.getElementById('battery-text');
+      const lowBanner = document.getElementById('low-battery-banner');
+      widget.classList.remove('hidden');
+      txt.textContent = `${val}%`;
+
+      if (val < 35) {
+        document.getElementById('low-batt-val').textContent = val;
+        lowBanner.classList.remove('hidden');
+      } else {
+        lowBanner.classList.add('hidden');
+      }
+
+      const bars = [
+        document.getElementById('batt-bar-1'),
+        document.getElementById('batt-bar-2'),
+        document.getElementById('batt-bar-3'),
+        document.getElementById('batt-bar-4')
+      ];
+      const activeCount = val >= 70 ? 4 : val >= 60 ? 3 : val >= 50 ? 2 : val >= 35 ? 1 : 0;
+      bars.forEach((bar, i) => {
+        bar.className = `w-1 ${['h-1.5','h-2','h-2.5','h-3'][i]} rounded-sm ` +
+          (i < activeCount ? (activeCount === 1 ? 'bg-rose-500' : 'bg-emerald-400') : 'bg-slate-700');
+      });
+    }
+
+    function sendFrequency(level) {
+      const maxFreq = getMaxAllowedFreq();
+      const safeLevel = Math.max(1, Math.min(maxFreq, level));
+      const val = getActiveFreqTable()[safeLevel - 1];
+      enqueuePacket(buildPacket(97, val), `Freq Lv.${safeLevel}`, 95);
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+    }
+
+    function sendBallCount(count) {
+      enqueuePacket(buildPacket(104, count), `Ball Count (${count === 0 ? 'Cont' : count})`, 95);
+    }
+
+    function sendGlobalSpeed(idx) {
+      const safeIdx = Math.max(0, Math.min(VELO_NUMS.length - 1, idx));
+      const raw = VELO_NUMS[safeIdx];
+      enqueuePacket(buildPacket(99, raw), `Speed ${VELO_DISPLAY[safeIdx]} (${raw})`, 95);
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+    }
+
+    function sendHorizontalPos(lr) {
+      const finalLR = applyInvertLR(lr);
+      const pkt = buildPacket(
+        108,
+        (finalLR >> 8) & 0xFF, finalLR & 0xFF,
+        (FIXED_UD >> 8) & 0xFF, FIXED_UD & 0xFF,
+        0, 0
+      );
+      enqueuePacket(pkt, `Pos LR:${clampLR(lr)}`, 140);
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+    }
+
+    function sendSequencePoints(pointList) {
+      const seq = new Array(30).fill(0);
+      pointList.slice(0, 28).forEach((pt, idx) => { seq[idx] = pt; });
+      for (let part = 1; part <= 6; part++) {
+        const base = (part - 1) * 5;
+        enqueuePacket(
+          buildPacket(109, part, seq[base], seq[base + 1], seq[base + 2], seq[base + 3], seq[base + 4]),
+          `Seq Part ${part}`,
+          120
+        );
+      }
+    }
+
+    function sendFrontRowSpeed(frontDisp) {
+      const clamped = Math.max(20, Math.min(60, frontDisp));
+      const raw = Math.max(35, Math.min(65, clamped + 10));
+      for (let i = 0; i < 5; i++) {
+        PB9_BASE_POINTS[i].speed = raw;
+        enqueuePacket(buildPointPacket(i + 1, PB9_BASE_POINTS[i].lr, raw), `Front Pt ${i + 1} Spd:${raw}`, 95);
+      }
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+    }
+
+    function sendBackRowSpeed(backDisp) {
+      const clamped = Math.max(90, Math.min(140, backDisp));
+      const raw = Math.max(130, Math.min(185, clamped + 40));
+      for (let i = 5; i < 10; i++) {
+        PB9_BASE_POINTS[i].speed = raw;
+        enqueuePacket(buildPointPacket(i + 1, PB9_BASE_POINTS[i].lr, raw), `Back Pt ${i + 1} Spd:${raw}`, 95);
+      }
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+    }
+
+    // Helper: Updates PB9 base points 1..10 horizontal coordinates so sequences use the exact chosen LR values
+    function syncPB9BasePointsForCustomBalls(balls) {
+      if (!state.syncBasePts || !balls.length) return;
+      for (let i = 0; i < 10; i++) {
+        const b = balls[i % balls.length];
+        const rawSpd = displaySpeedToRaw(b.speed);
+        enqueuePacket(buildPointPacket(i + 1, clampLR(b.lr), rawSpd), `SyncBase Pt${i + 1}`, 115);
+      }
+    }
+
+    function updateRunningUI() {
+      const startBtn = document.getElementById('btn-global-start');
+      const startTxt = document.getElementById('btn-global-start-text');
+      if (state.isRunning) {
+        startBtn.className = 'col-span-3 py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.97] text-slate-950 font-black text-base shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2';
+        startTxt.textContent = 'משגר כעת...';
+      } else {
+        startBtn.className = 'col-span-3 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.97] text-slate-950 font-black text-base shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2';
+        startTxt.textContent = 'התחל שיגור';
+      }
+    }
+
+    function executeSafeStop(reasonToast = null) {
+      state.isRunning = false;
+      updateRunningUI();
+      enqueuePacket(new Uint8Array([0xAA, 107, 0, 0, 0, 0, 0, 0, 107, 0xA5]), 'Safe Stop (107)', 95);
+      enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'Reset Motor/Swing (126,0)', 160);
+      enqueuePacket(new Uint8Array([0xAA, 103, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Battery Check (103)', 95);
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Confirm (102)', 95);
+      if (reasonToast) showToast(reasonToast, 'info');
+    }
+
+    function sendStop() {
+      executeSafeStop(isConnected ? 'המכונה נעצרה בבטחה' : 'הדגמה: רצף עצירה בטוח נשלח');
+    }
+
+    function autoStopIfRunning() {
+      if (state.isRunning) {
+        executeSafeStop('השיגור נעצר אוטומטית לשמירה על המנועים בעת החלפת מצב');
+      }
+    }
+
+    function handleGlobalStart() {
+      if (!isConnected && !state.demoMode) {
+        showToast('המכונה מנותקת. התחבר או הפעל מצב הדגמה.', 'error');
+        return;
+      }
+
+      enforceFreqLimit(false);
+      const startVarCmd = state.pb9Mode ? 7 : 5;
+      sendBallCount(state.ballCount);
+      sendFrequency(state.freqLevel);
+
+      if (state.activeTab === 'diag') {
+        const b1Lr = clampLR(parseInt(document.getElementById('b1-lr').value, 10));
+        const b1SpdDisp = Math.max(90, Math.min(140, parseInt(document.getElementById('b1-spd').value, 10)));
+        const b2Lr = clampLR(parseInt(document.getElementById('b2-lr').value, 10));
+        const b2SpdDisp = Math.max(20, Math.min(60, parseInt(document.getElementById('b2-spd').value, 10)));
+
+        const b1Spd = displaySpeedToRaw(b1SpdDisp);
+        const b2Spd = displaySpeedToRaw(b2SpdDisp);
+
+        // Explicitly disable swing lock first so PB9 obeys point LR coordinates
+        enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'Clear Swing Before Diag', 140);
+        // Send both direct point definitions and PB9 base-point mapping
+        enqueuePacket(buildPointPacket(1, b1Lr, b1Spd), `Diag Pt1 (LR:${b1Lr}, S:${b1Spd})`, 130);
+        enqueuePacket(buildPointPacket(2, b2Lr, b2Spd), `Diag Pt2 (LR:${b2Lr}, S:${b2Spd})`, 130);
+        syncPB9BasePointsForCustomBalls([
+          { lr: b1Lr, speed: b1SpdDisp },
+          { lr: b2Lr, speed: b2SpdDisp }
+        ]);
+        sendSequencePoints([1, 2]);
+        // Also send legacy/alt var-speed trigger fallback if PB9 ignores cmd 7
+        const varCmd = state.pb9Mode ? 7 : 5;
+        enqueuePacket(buildPacket(106, varCmd), `Start VarSpeed (${varCmd})`, 140);
+        enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 120);
+        state.isRunning = true;
+        updateRunningUI();
+        showToast('הופעל תרגיל אלכסוני (עמוק ↔ רשת)', 'success');
+        return;
+      }
+
+      if (state.activeTab === 'custom') {
+        if (state.customBalls.length === 0) {
+          showToast('הוסף לפחות כדור אחד לרצף', 'error');
+          return;
+        }
+        enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'Clear Swing Before Custom', 110);
+        const seq = [];
+        state.customBalls.forEach((b, i) => {
+          const rawSpd = displaySpeedToRaw(b.speed);
+          enqueuePacket(buildPointPacket(i + 1, clampLR(b.lr), rawSpd), `Custom Pt${i + 1}`, 100);
+          seq.push(i + 1);
+        });
+        syncPB9BasePointsForCustomBalls(state.customBalls);
+        sendSequencePoints(seq);
+        enqueuePacket(new Uint8Array([0xAA, 106, startVarCmd, 0, 0, 0, 0, 0, 111, 0xA5]), `Start Custom (${startVarCmd})`, 100);
+        enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+        state.isRunning = true;
+        updateRunningUI();
+        showToast(`הופעל רצף מותאם (${seq.length} כדורים)`, 'success');
+        return;
+      }
+
+      if (state.activeTab === 'original') {
+        startOriginalMode(startVarCmd);
+        return;
+      }
+
+      showToast('עבור ללשונית תרגיל או מצב כדי להתחיל שיגור', 'info');
+    }
+
+    function startOriginalMode(startVarCmd) {
+      const m = state.origMode;
+      if (m === 'fixed') {
+        enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'Fixed No-Swing', 100);
+        sendHorizontalPos(state.fixedLR);
+        sendGlobalSpeed(state.globalSpeedIdx);
+        enqueuePacket(new Uint8Array([0xAA, 106, 1, 0, 0, 0, 0, 0, 107, 0xA5]), 'Start Fixed', 95);
+      } else if (m === 'high') {
+        enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'High Clear No-Swing', 100);
+        sendHorizontalPos(state.fixedLR);
+        sendGlobalSpeed(state.globalSpeedIdx);
+        enqueuePacket(new Uint8Array([0xAA, 106, 1, 0, 0, 0, 0, 0, 107, 0xA5]), 'Start High Clear', 95);
+      } else if (m === 'hrandom') {
+        sendGlobalSpeed(state.globalSpeedIdx);
+        enqueuePacket(new Uint8Array([0xAA, 126, 1, 0, 0, 0, 0, 0, 122, 0xA5]), 'Enable H-Swing', 100);
+        enqueuePacket(new Uint8Array([0xAA, 106, 1, 0, 0, 0, 0, 0, 107, 0xA5]), 'Start H-Random', 95);
+      } else if (m === 'twoline') {
+        sendGlobalSpeed(state.globalSpeedIdx);
+        const map = {
+          random: new Uint8Array([0xAA, 106, 2, 0, 0, 0, 0, 0, 104, 0xA5]),
+          wide:   new Uint8Array([0xAA, 106, 2, 15, 21, 0, 0, 0, 114, 0xA5]),
+          medium: new Uint8Array([0xAA, 106, 2, 6, 10, 0, 0, 0, 110, 0xA5]),
+          narrow: new Uint8Array([0xAA, 106, 2, 17, 19, 0, 0, 0, 106, 0xA5]),
+          three:  new Uint8Array([0xAA, 106, 2, 15, 18, 21, 0, 0, 96, 0xA5])
+        };
+        enqueuePacket(map[state.twoLineSub] || map.medium, `Start 2/3-Line (${state.twoLineSub})`, 95);
+      } else if (m === 'vertical') {
+        const lr = clampLR(state.vertLR);
+        const backRaw = displaySpeedToRaw(Math.max(90, Math.min(140, state.vertBackSpeed)));
+        const frontRaw = displaySpeedToRaw(Math.max(20, Math.min(60, state.vertFrontSpeed)));
+        enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'Clear Swing Before Vert', 100);
+        if (state.vertSub === 'deeplight') {
+          enqueuePacket(buildPointPacket(1, lr, backRaw), `Vert Far (LR:${lr}, S:${backRaw})`, 95);
+          enqueuePacket(buildPointPacket(2, lr, frontRaw), `Vert Near (LR:${lr}, S:${frontRaw})`, 95);
+          sendSequencePoints([1, 2]);
+          enqueuePacket(new Uint8Array([0xAA, 106, startVarCmd, 0, 0, 0, 0, 0, 111, 0xA5]), `Start Vertical Far-Near (${startVarCmd})`, 95);
+        } else if (state.vertSub === 'circ') {
+          if (state.pb9Mode) {
+            const step = (backRaw - frontRaw) / 3;
+            const speeds = [frontRaw, Math.round(frontRaw + step), Math.round(frontRaw + step * 2), backRaw];
+            speeds.forEach((sp, i) => enqueuePacket(buildPointPacket(i + 1, lr, sp), `Vert Circ Pt${i + 1} (S:${sp})`, 95));
+            sendSequencePoints([1, 2, 3, 4]);
+            enqueuePacket(new Uint8Array([0xAA, 106, startVarCmd, 0, 0, 0, 0, 0, 111, 0xA5]), 'Start Vertical Circ (PB9)', 95);
+          } else {
+            sendHorizontalPos(lr);
+            sendGlobalSpeed(state.globalSpeedIdx);
+            enqueuePacket(new Uint8Array([0xAA, 106, 3, 4, 11, 18, 25, 0, 109, 0xA5]), 'Start Vertical Circ (Legacy)', 95);
+          }
+        } else {
+          sendHorizontalPos(lr);
+          sendGlobalSpeed(state.globalSpeedIdx);
+          enqueuePacket(new Uint8Array([0xAA, 106, 3, 0, 0, 0, 0, 0, 105, 0xA5]), 'Start Vertical Random', 95);
+        }
+      } else if (m === 'fullrandom') {
+        if (state.fullRandomSwing) {
+          enqueuePacket(new Uint8Array([0xAA, 126, 1, 0, 0, 0, 0, 0, 122, 0xA5]), 'Full Random Swing', 95);
+          sendSequencePoints([13, 14, 15, 10, 15, 14, 13, 1, 15, 10, 12, 13, 1]);
+          enqueuePacket(new Uint8Array([0xAA, 106, startVarCmd, 0, 0, 0, 0, 0, 111, 0xA5]), 'Start Full Random', 95);
+        } else {
+          enqueuePacket(new Uint8Array([0xAA, 126, 0, 0, 0, 0, 0, 0, 122, 0xA5]), 'No Swing', 95);
+          enqueuePacket(new Uint8Array([0xAA, 106, 4, 0, 0, 0, 0, 0, 110, 0xA5]), 'Start Court Random', 95);
+        }
+      } else if (m === 'cross') {
+        const patterns = { 1: [6, 5], 2: [10, 1], 3: [6, 1], 4: [10, 5], 5: [8, 1], 6: [8, 5] };
+        const [pA, pB] = patterns[state.crossPattern] || [6, 5];
+        enqueuePacket(buildPacket(123, pA, pB), `Cross Pattern ${state.crossPattern} (${pA},${pB})`, 95);
+        enqueuePacket(new Uint8Array([0xAA, 106, 6, 0, 0, 0, 0, 0, 111, 0xA5]), 'Start Cross', 95);
+        const hi = state.crossBackSpeed + 40;
+        const lo = state.crossFrontSpeed;
+        enqueuePacket(new Uint8Array([0xAA, 122, 6, 1, hi & 0xFF, lo & 0xFF, 0, 0, 122, 0xA5]), `Cross Velo A (${hi}/${lo})`, 95);
+        enqueuePacket(new Uint8Array([0xAA, 122, 10, 5, hi & 0xFF, lo & 0xFF, 0, 0, 122, 0xA5]), `Cross Velo B (${hi}/${lo})`, 95);
+      } else if (m === 'four') {
+        sendFrontRowSpeed(state.frontRowSpeed);
+        sendBackRowSpeed(state.backRowSpeed);
+        sendSequencePoints([10, 6, 1, 5]);
+        enqueuePacket(new Uint8Array([0xAA, 106, startVarCmd, 0, 0, 0, 0, 0, 111, 0xA5]), 'Start 4 Corners', 95);
+      } else if (m === 'grid10') {
+        if (state.gridSequence.length === 0) {
+          showToast('בחר לפחות נקודה אחת על המגרש', 'error');
+          return;
+        }
+        sendFrontRowSpeed(state.frontRowSpeed);
+        sendBackRowSpeed(state.backRowSpeed);
+        sendSequencePoints(state.gridSequence);
+        enqueuePacket(new Uint8Array([0xAA, 106, startVarCmd, 0, 0, 0, 0, 0, 111, 0xA5]), 'Start 10-Pt Grid', 95);
+      }
+
+      enqueuePacket(new Uint8Array([0xAA, 102, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Sync', 95);
+      state.isRunning = true;
+      updateRunningUI();
+      showToast(`הופעל: ${ORIG_MODES.find(x => x.id === m)?.name || m}`, 'success');
+    }
+
+    const ORIG_MODES = [
+      { id: 'fixed',      name: 'נקודה קבועה',        sub: 'כיוון + מהירות' },
+      { id: 'high',       name: 'כדור גבוה/רחוק',     sub: 'קליר אחורי' },
+      { id: 'hrandom',    name: 'אקראי אופקי',        sub: 'ימין-שמאל אקראי' },
+      { id: 'twoline',    name: 'דו-קווי / 3 קווים',  sub: '5 תבניות קווים' },
+      { id: 'vertical',   name: 'רחוק וקרוב (אנכי)',  sub: 'עמוק ↔ קצר בקו ישר' },
+      { id: 'fullrandom', name: 'אקראי מלא',          sub: 'כל המגרש' },
+      { id: 'cross',      name: 'אלכסון מובנה (6)',   sub: 'מהירות קדמית/אחורית' },
+      { id: 'four',       name: 'ארבע פינות',         sub: '4 פינות משתנות' },
+      { id: 'grid10',     name: 'תכנות 10 נקודות',    sub: 'עד 28 כדורים' }
+    ];
+
+    function renderOrigModeGrid() {
+      const grid = document.getElementById('orig-mode-grid');
+      grid.innerHTML = ORIG_MODES.map(m => {
+        const active = state.origMode === m.id;
+        const spanClass = m.id === 'grid10' ? 'col-span-2' : '';
+        return `
+          <button type="button" data-orig-mode="${m.id}" class="${spanClass} text-right p-2.5 rounded-xl border transition active:scale-[0.98] ${
+            active ? 'bg-emerald-500/20 border-emerald-500 text-white shadow' : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
+          }">
+            <div class="text-xs font-extrabold ${active ? 'text-emerald-300' : 'text-white'}">${m.name}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${m.sub}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-orig-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          autoStopIfRunning();
+          state.origMode = btn.dataset.origMode;
+          if (state.origMode === 'high') state.globalSpeedIdx = 10;
+          if (['vertical', 'cross', 'four', 'grid10'].includes(state.origMode) && state.freqLevel > 4) {
+            state.freqLevel = 4;
+            if (isConnected || state.demoMode) sendFrequency(4);
+            showToast('הגנת מנועים: התדירות הוגדרה לברירת מחדל 4 במצב מהירות משתנה', 'info');
+          }
+          renderOrigModeGrid();
+          renderOrigModeControls();
+          renderOrigCourt();
+          enforceFreqLimit(true);
+        });
+      });
+    }
+
+    function renderOrigModeControls() {
+      const box = document.getElementById('orig-mode-controls');
+      const m = state.origMode;
+      const meta = ORIG_MODES.find(x => x.id === m);
+      document.getElementById('orig-mode-title').textContent = meta ? meta.name : '';
+
+      const speedControlHTML = `
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-slate-300">מהירות שיגור (13 רמות)</span>
+            <span id="orig-spd-val" class="text-emerald-400 font-mono font-bold">${VELO_DISPLAY[state.globalSpeedIdx]}</span>
+          </div>
+          <input id="orig-spd-slider" type="range" min="0" max="12" step="1" value="${state.globalSpeedIdx}" class="w-full" dir="ltr" />
+          <div class="flex justify-between text-[10px] text-slate-500" dir="ltr"><span>20 (קצר)</span><span>80</span><span>140 (חזק)</span></div>
+        </div>
+      `;
+
+      const lrControlHTML = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="text-slate-300">כיוון אופקי (ימין / שמאל)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="orig-lr-dec" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold">−</button>
+              <span id="orig-lr-val" class="text-emerald-400 font-mono font-bold min-w-[44px] text-center">${state.fixedLR}</span>
+              <button type="button" id="orig-lr-inc" class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold">+</button>
+            </div>
+          </div>
+          <input id="orig-lr-slider" type="range" min="420" max="2760" step="30" value="${state.fixedLR}" class="w-full" dir="ltr" />
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-lr-preset="780" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">שמאל</button>
+            <button type="button" data-lr-preset="1590" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">מרכז</button>
+            <button type="button" data-lr-preset="2400" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">ימין</button>
+          </div>
+        </div>
+      `;
+
+      const frontBackSpeedHTML = `
+        <div class="space-y-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">מהירות שורה אחורית (90–140)</span>
+              <span id="orig-back-spd-val" class="text-emerald-400 font-mono font-bold">${state.backRowSpeed}</span>
+            </div>
+            <input id="orig-back-spd" type="range" min="90" max="140" step="5" value="${Math.max(90, Math.min(140, state.backRowSpeed))}" class="w-full" dir="ltr" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">מהירות שורה קדמית (20–60)</span>
+              <span id="orig-front-spd-val" class="text-amber-400 font-mono font-bold">${state.frontRowSpeed}</span>
+            </div>
+            <input id="orig-front-spd" type="range" min="20" max="60" step="5" value="${Math.max(20, Math.min(60, state.frontRowSpeed))}" class="w-full slider-amber" dir="ltr" />
+          </div>
+        </div>
+      `;
+
+      if (m === 'fixed' || m === 'high') {
+        box.innerHTML = lrControlHTML + '<div class="border-t border-slate-800 pt-3">' + speedControlHTML + '</div>';
+      } else if (m === 'hrandom') {
+        box.innerHTML = `<p class="text-xs text-slate-400">המכונה נעה אקראית לרוחב המגרש (cmd 126, 1).</p>` + speedControlHTML;
+      } else if (m === 'twoline') {
+        const subs = [
+          { id: 'medium', label: 'בינוני 2 קווים (6,10)' },
+          { id: 'wide',   label: 'רחב 2 קווים (15,21)' },
+          { id: 'narrow', label: 'צר 2 קווים (17,19)' },
+          { id: 'three',  label: '3 קווים (15,18,21)' },
+          { id: 'random', label: 'אקראי 2 קווים' }
+        ];
+        box.innerHTML = `
+          <div class="grid grid-cols-2 gap-1.5">
+            ${subs.map(s => `<button type="button" data-twoline="${s.id}" class="py-2 px-2 rounded-xl text-xs font-bold border transition ${state.twoLineSub === s.id ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-300'}">${s.label}</button>`).join('')}
+          </div>
+          <div class="border-t border-slate-800 pt-3">${speedControlHTML}</div>
+        `;
+      } else if (m === 'vertical') {
+        const vSubs = [
+          { id: 'deeplight', label: 'רחוק ↔ קרוב (2)' },
+          { id: 'circ',      label: 'מחזורי (4 עומקים)' },
+          { id: 'random',    label: 'אקראי אנכי' }
+        ];
+        box.innerHTML = `
+          <div class="grid grid-cols-3 gap-1.5">
+            ${vSubs.map(s => `<button type="button" data-vertsub="${s.id}" class="py-2 px-1.5 rounded-xl text-[11px] font-bold border transition ${state.vertSub === s.id ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-300'}">${s.label}</button>`).join('')}
+          </div>
+          <div class="border-t border-slate-800 pt-3 space-y-2">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-300">קו אופקי (ימין / שמאל)</span>
+              <span id="vert-lr-val" class="text-emerald-400 font-mono font-bold">${state.vertLR} (${lrToLabel(state.vertLR)})</span>
+            </div>
+            <input id="vert-lr-slider" type="range" min="420" max="2760" step="30" value="${state.vertLR}" class="w-full" dir="ltr" />
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-vert-lr="780" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">שמאל</button>
+              <button type="button" data-vert-lr="1590" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">מרכז</button>
+              <button type="button" data-vert-lr="2400" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">ימין</button>
+            </div>
+          </div>
+          ${state.vertSub === 'random'
+            ? `<div class="border-t border-slate-800 pt-3">${speedControlHTML}</div>`
+            : `<div class="border-t border-slate-800 pt-3 space-y-3">
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-semibold"><span class="text-slate-300">מהירות כדור רחוק / אחורי (90–140)</span><span id="vert-back-val" class="text-emerald-400 font-mono font-bold">${state.vertBackSpeed}</span></div>
+                  <input id="vert-back-spd" type="range" min="90" max="140" step="5" value="${state.vertBackSpeed}" class="w-full" dir="ltr" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-semibold"><span class="text-slate-300">מהירות כדור קרוב / לרשת (20–60)</span><span id="vert-front-val" class="text-amber-400 font-mono font-bold">${state.vertFrontSpeed}</span></div>
+                  <input id="vert-front-spd" type="range" min="20" max="60" step="5" value="${state.vertFrontSpeed}" class="w-full slider-amber" dir="ltr" />
+                </div>
+              </div>`
+          }
+        `;
+      } else if (m === 'fullrandom') {
+        box.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-fr-swing" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition ${state.fullRandomSwing ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-300'}">אקראי מלא + סווינג</button>
+            <button type="button" id="btn-fr-court" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition ${!state.fullRandomSwing ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-300'}">אקראי עומק/מגרש</button>
+          </div>
+          <p class="text-[11px] text-slate-400">במצב אקראי מלא המכונה משגרת נקודות אקראיות בכל שטח המגרש.</p>
+        `;
+      } else if (m === 'cross') {
+        const pats = [
+          { id: 1, label: 'עמוק שמאל ↔ קצר ימין' },
+          { id: 2, label: 'עמוק ימין ↔ קצר שמאל' },
+          { id: 3, label: 'עמוק שמאל ↔ קצר שמאל' },
+          { id: 4, label: 'עמוק ימין ↔ קצר ימין' },
+          { id: 5, label: 'עמוק מרכז ↔ קצר שמאל' },
+          { id: 6, label: 'עמוק מרכז ↔ קצר ימין' }
+        ];
+        box.innerHTML = `
+          <div class="grid grid-cols-2 gap-1.5">
+            ${pats.map(p => `<button type="button" data-cross="${p.id}" class="py-2 px-2 rounded-xl text-[11px] font-bold border transition ${state.crossPattern === p.id ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-300'}">${p.label}</button>`).join('')}
+          </div>
+          <div class="border-t border-slate-800 pt-3 space-y-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold"><span class="text-slate-300">מהירות כדור אחורי (90–140)</span><span id="cross-back-val" class="text-emerald-400 font-mono font-bold">${state.crossBackSpeed}</span></div>
+              <input id="cross-back-spd" type="range" min="90" max="140" step="10" value="${state.crossBackSpeed}" class="w-full" dir="ltr" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold"><span class="text-slate-300">מהירות כדור קדמי (20–60)</span><span id="cross-front-val" class="text-amber-400 font-mono font-bold">${state.crossFrontSpeed}</span></div>
+              <input id="cross-front-spd" type="range" min="20" max="60" step="5" value="${state.crossFrontSpeed}" class="w-full slider-amber" dir="ltr" />
+            </div>
+          </div>
+        `;
+      } else if (m === 'four') {
+        box.innerHTML = `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+            <div class="text-xs font-bold text-slate-200">סדר השיגור ב-4 פינות (לפי המספרים על המגרש):</div>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
+              <div class="flex items-center gap-1.5 text-emerald-300"><span class="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] inline-flex items-center justify-center">1</span> אחורי ימין (נקודה 10)</div>
+              <div class="flex items-center gap-1.5 text-emerald-300"><span class="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[10px] inline-flex items-center justify-center">2</span> אחורי שמאל (נקודה 6)</div>
+              <div class="flex items-center gap-1.5 text-amber-300"><span class="w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] inline-flex items-center justify-center">3</span> קדמי שמאל (נקודה 1)</div>
+              <div class="flex items-center gap-1.5 text-amber-300"><span class="w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-black text-[10px] inline-flex items-center justify-center">4</span> קדמי ימין (נקודה 5)</div>
+            </div>
+          </div>
+        ` + frontBackSpeedHTML;
+      } else if (m === 'grid10') {
+        const seqText = state.gridSequence.length ? state.gridSequence.join(' ← ') : 'לחץ על הנקודות במגרש למעלה';
+        box.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-200">רצף נבחר (${state.gridSequence.length}/28):</span>
+              <div class="flex gap-1.5">
+                <button type="button" id="btn-grid-undo" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200">מחק אחרון</button>
+                <button type="button" id="btn-grid-clear" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-rose-400">נקה הכל</button>
+              </div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300 break-words">${seqText}</div>
+          </div>
+          <div class="border-t border-slate-800 pt-3">${frontBackSpeedHTML}</div>
+        `;
+      }
+
+      const spdSlider = document.getElementById('orig-spd-slider');
+      if (spdSlider) {
+        spdSlider.addEventListener('input', e => {
+          state.globalSpeedIdx = parseInt(e.target.value, 10);
+          document.getElementById('orig-spd-val').textContent = VELO_DISPLAY[state.globalSpeedIdx];
+          renderOrigCourt();
+        });
+        spdSlider.addEventListener('change', () => sendGlobalSpeed(state.globalSpeedIdx));
+      }
+
+      const lrSlider = document.getElementById('orig-lr-slider');
+      if (lrSlider) {
+        lrSlider.addEventListener('input', e => {
+          state.fixedLR = clampLR(parseInt(e.target.value, 10));
+          document.getElementById('orig-lr-val').textContent = state.fixedLR;
+          renderOrigCourt();
+        });
+        lrSlider.addEventListener('change', () => sendHorizontalPos(state.fixedLR));
+      }
+      const lrDec = document.getElementById('orig-lr-dec');
+      if (lrDec) {
+        lrDec.addEventListener('click', () => {
+          state.fixedLR = clampLR(state.fixedLR - 100);
+          document.getElementById('orig-lr-slider').value = state.fixedLR;
+          document.getElementById('orig-lr-val').textContent = state.fixedLR;
+          renderOrigCourt();
+          sendHorizontalPos(state.fixedLR);
+        });
+      }
+      const lrInc = document.getElementById('orig-lr-inc');
+      if (lrInc) {
+        lrInc.addEventListener('click', () => {
+          state.fixedLR = clampLR(state.fixedLR + 100);
+          document.getElementById('orig-lr-slider').value = state.fixedLR;
+          document.getElementById('orig-lr-val').textContent = state.fixedLR;
+          renderOrigCourt();
+          sendHorizontalPos(state.fixedLR);
+        });
+      }
+      box.querySelectorAll('button[data-lr-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fixedLR = clampLR(parseInt(btn.dataset.lrPreset, 10));
+          document.getElementById('orig-lr-slider').value = state.fixedLR;
+          document.getElementById('orig-lr-val').textContent = state.fixedLR;
+          renderOrigCourt();
+          sendHorizontalPos(state.fixedLR);
+        });
+      });
+
+      box.querySelectorAll('button[data-twoline]').forEach(btn => {
+        btn.addEventListener('click', () => { state.twoLineSub = btn.dataset.twoline; renderOrigModeControls(); renderOrigCourt(); });
+      });
+      box.querySelectorAll('button[data-vertsub]').forEach(btn => {
+        btn.addEventListener('click', () => { state.vertSub = btn.dataset.vertsub; renderOrigModeControls(); renderOrigCourt(); enforceFreqLimit(true); });
+      });
+
+      const vertLrSlider = document.getElementById('vert-lr-slider');
+      if (vertLrSlider) {
+        vertLrSlider.addEventListener('input', e => {
+          state.vertLR = clampLR(parseInt(e.target.value, 10));
+          document.getElementById('vert-lr-val').textContent = `${state.vertLR} (${lrToLabel(state.vertLR)})`;
+          renderOrigCourt();
+        });
+      }
+      box.querySelectorAll('button[data-vert-lr]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vertLR = clampLR(parseInt(btn.dataset.vertLr, 10));
+          if (vertLrSlider) vertLrSlider.value = state.vertLR;
+          document.getElementById('vert-lr-val').textContent = `${state.vertLR} (${lrToLabel(state.vertLR)})`;
+          renderOrigCourt();
+        });
+      });
+      const vertBack = document.getElementById('vert-back-spd');
+      if (vertBack) vertBack.addEventListener('input', e => { state.vertBackSpeed = Math.max(90, Math.min(140, parseInt(e.target.value, 10))); document.getElementById('vert-back-val').textContent = state.vertBackSpeed; renderOrigCourt(); });
+      const vertFront = document.getElementById('vert-front-spd');
+      if (vertFront) vertFront.addEventListener('input', e => { state.vertFrontSpeed = Math.max(20, Math.min(60, parseInt(e.target.value, 10))); document.getElementById('vert-front-val').textContent = state.vertFrontSpeed; renderOrigCourt(); });
+
+      const frSwing = document.getElementById('btn-fr-swing');
+      if (frSwing) frSwing.addEventListener('click', () => { state.fullRandomSwing = true; renderOrigModeControls(); });
+      const frCourt = document.getElementById('btn-fr-court');
+      if (frCourt) frCourt.addEventListener('click', () => { state.fullRandomSwing = false; renderOrigModeControls(); });
+
+      box.querySelectorAll('button[data-cross]').forEach(btn => {
+        btn.addEventListener('click', () => { state.crossPattern = parseInt(btn.dataset.cross, 10); renderOrigModeControls(); renderOrigCourt(); });
+      });
+      const crossBack = document.getElementById('cross-back-spd');
+      if (crossBack) crossBack.addEventListener('input', e => { state.crossBackSpeed = Math.max(90, Math.min(140, parseInt(e.target.value, 10))); document.getElementById('cross-back-val').textContent = state.crossBackSpeed; });
+      const crossFront = document.getElementById('cross-front-spd');
+      if (crossFront) crossFront.addEventListener('input', e => { state.crossFrontSpeed = Math.max(20, Math.min(60, parseInt(e.target.value, 10))); document.getElementById('cross-front-val').textContent = state.crossFrontSpeed; });
+
+      const backSpd = document.getElementById('orig-back-spd');
+      if (backSpd) {
+        backSpd.addEventListener('input', e => { state.backRowSpeed = Math.max(90, Math.min(140, parseInt(e.target.value, 10))); document.getElementById('orig-back-spd-val').textContent = state.backRowSpeed; });
+        backSpd.addEventListener('change', () => sendBackRowSpeed(state.backRowSpeed));
+      }
+      const frontSpd = document.getElementById('orig-front-spd');
+      if (frontSpd) {
+        frontSpd.addEventListener('input', e => { state.frontRowSpeed = Math.max(20, Math.min(60, parseInt(e.target.value, 10))); document.getElementById('orig-front-spd-val').textContent = state.frontRowSpeed; });
+        frontSpd.addEventListener('change', () => sendFrontRowSpeed(state.frontRowSpeed));
+      }
+
+      const gridUndo = document.getElementById('btn-grid-undo');
+      if (gridUndo) gridUndo.addEventListener('click', () => { state.gridSequence.pop(); renderOrigModeControls(); renderOrigCourt(); });
+      const gridClear = document.getElementById('btn-grid-clear');
+      if (gridClear) gridClear.addEventListener('click', () => { state.gridSequence = []; renderOrigModeControls(); renderOrigCourt(); });
+    }
+
+    function hasCustomSpeedDelta() {
+      if (state.customBalls.length < 2) return false;
+      const speeds = state.customBalls.map(b => b.speed);
+      return (Math.max(...speeds) - Math.min(...speeds)) > 15;
+    }
+
+    function getMaxAllowedFreq() {
+      if (state.activeTab === 'diag') return 4;
+      if (state.activeTab === 'custom') return hasCustomSpeedDelta() ? 4 : 7;
+      if (state.activeTab === 'original') {
+        if (['fixed', 'high', 'hrandom'].includes(state.origMode)) return 10;
+        if (['twoline', 'fullrandom'].includes(state.origMode)) return 8;
+        if (['vertical', 'cross', 'four', 'grid10'].includes(state.origMode)) return 5;
+      }
+      return 10;
+    }
+
+    function enforceFreqLimit(sendIfClamped = true) {
+      const maxFreq = getMaxAllowedFreq();
+      let clamped = false;
+      if (state.freqLevel > maxFreq) {
+        state.freqLevel = maxFreq;
+        clamped = true;
+      }
+      updateFreqUI();
+      if (clamped) {
+        if (sendIfClamped && (isConnected || state.demoMode)) sendFrequency(state.freqLevel);
+        showToast(`הגנת מנועים: התדירות הורדה אוטומטית לרמה ${maxFreq}`, 'info');
+      }
+    }
+
+    function updateFreqUI() {
+      const maxFreq = getMaxAllowedFreq();
+      const slider = document.getElementById('global-freq');
+      const valEl = document.getElementById('global-freq-val');
+      const secEl = document.getElementById('global-freq-sec');
+      const incBtn = document.getElementById('btn-freq-inc');
+      const decBtn = document.getElementById('btn-freq-dec');
+      const overlay = document.getElementById('freq-limit-overlay');
+      const maxTick = document.getElementById('freq-max-tick');
+      const banner = document.getElementById('motor-protect-banner');
+      const bannerText = document.getElementById('motor-protect-text');
+
+      slider.value = state.freqLevel;
+      valEl.textContent = `רמה ${state.freqLevel}`;
+      secEl.textContent = `(~${FREQ_SECONDS[state.freqLevel - 1].toFixed(1)} שנ' לכדור)`;
+      decBtn.disabled = state.freqLevel <= 1;
+      incBtn.disabled = state.freqLevel >= maxFreq;
+
+      if (maxFreq < 10) {
+        const lockedPercent = ((10 - maxFreq) / 9) * 100;
+        overlay.style.width = `${lockedPercent}%`;
+        overlay.classList.remove('hidden');
+        maxTick.textContent = `מקס' מותר: ${maxFreq}`;
+        maxTick.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+        maxTick.classList.add('hidden');
+      }
+
+      if (state.activeTab === 'diag') {
+        bannerText.textContent = 'הגנת מנועים פעילה: התדירות מוגבלת אוטומטית עד רמה 4 במצב אלכסוני';
+        banner.classList.remove('hidden');
+      } else if (state.activeTab === 'custom') {
+        bannerText.textContent = hasCustomSpeedDelta() ? 'הגנת שינוי מהירות: מקסימום 4' : 'הגנת תנועה אופקית: מקסימום 7';
+        banner.classList.remove('hidden');
+      } else if (state.activeTab === 'original' && ['vertical', 'cross', 'four', 'grid10'].includes(state.origMode)) {
+        bannerText.textContent = 'הגנת מנועים: ברירת מחדל 4, מקסימום 5 (מצב מהירות משתנה)';
+        banner.classList.remove('hidden');
+      } else if (maxFreq === 8) {
+        bannerText.textContent = 'במצבים נעים התדירות מוגבלת עד רמה 8 לשמירה על דיוק התנועה';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderOrigCourt() {
+      const g = document.getElementById('orig-court-targets');
+      const m = state.origMode;
+      const dot = (x, y, color = '#10b981', label = '') => `
+        <g transform="translate(${x}, ${y})">
+          <circle r="11" fill="${color}" stroke="#ffffff" stroke-width="1.8" />
+          ${label ? `<text y="4" text-anchor="middle" fill="#022c22" font-size="11" font-weight="900">${label}</text>` : ''}
+        </g>`;
+
+      const ptCoords = {
+        1: [60, 152],  2: [110, 152], 3: [160, 152], 4: [210, 152], 5: [260, 152],
+        6: [60, 36],   7: [110, 36],  8: [160, 36],  9: [210, 36],  10: [260, 36]
+      };
+
+      if (m === 'grid10') {
+        let html = '';
+        for (let i = 1; i <= 10; i++) {
+          const [x, y] = ptCoords[i];
+          const selected = state.gridSequence.includes(i);
+          html += `
+            <g class="cursor-pointer" data-grid-pt="${i}" transform="translate(${x}, ${y})">
+              <circle r="15" fill="${selected ? '#10b981' : '#0f172a'}" fill-opacity="${selected ? '0.95' : '0.85'}" stroke="${selected ? '#ecfdf5' : '#34d399'}" stroke-width="2" />
+              <text y="4.5" text-anchor="middle" fill="${selected ? '#022c22' : '#e2e8f0'}" font-size="12" font-weight="800">${i}</text>
+            </g>`;
+        }
+        g.innerHTML = html;
+        g.querySelectorAll('g[data-grid-pt]').forEach(el => {
+          el.addEventListener('click', () => {
+            if (state.gridSequence.length >= 28) { showToast('ניתן לבחור עד 28 נקודות ברצף', 'error'); return; }
+            state.gridSequence.push(parseInt(el.dataset.gridPt, 10));
+            renderOrigModeControls();
+            renderOrigCourt();
+          });
+        });
+        return;
+      }
+
+      if (m === 'fixed' || m === 'high') {
+        const x = mapRange(state.fixedLR, 420, 2760, 48, 272);
+        const y = mapRange(VELO_DISPLAY[state.globalSpeedIdx], 20, 140, 160, 26);
+        g.innerHTML = `<path d="M 160 186 L ${x} ${y}" stroke="#10b981" stroke-width="2" class="animate-dash" />` + dot(x, y, '#10b981', '●');
+      } else if (m === 'hrandom') {
+        g.innerHTML = [60, 110, 160, 210, 260].map(x => dot(x, 85, '#10b981')).join('');
+      } else if (m === 'twoline') {
+        const xs = state.twoLineSub === 'wide' ? [55, 265] : state.twoLineSub === 'narrow' ? [115, 205] : state.twoLineSub === 'three' ? [60, 160, 260] : [80, 240];
+        g.innerHTML = xs.map(x => dot(x, 80, '#10b981')).join('');
+      } else if (m === 'vertical') {
+        const x = mapRange(state.vertLR, 420, 2760, 48, 272);
+        const yFar = mapRange(state.vertBackSpeed, 20, 140, 160, 26);
+        const yNear = mapRange(state.vertFrontSpeed, 20, 140, 160, 26);
+        if (state.vertSub === 'deeplight') {
+          g.innerHTML = `<line x1="${x}" y1="${yFar}" x2="${x}" y2="${yNear}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />` + dot(x, yFar, '#10b981', '1') + dot(x, yNear, '#f59e0b', '2');
+        } else {
+          const ys = [yNear, yNear + (yFar - yNear) * 0.33, yNear + (yFar - yNear) * 0.66, yFar];
+          g.innerHTML = `<line x1="${x}" y1="${yFar}" x2="${x}" y2="${yNear}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" />` + ys.map((y, idx) => dot(x, y, idx >= 2 ? '#10b981' : '#f59e0b', state.vertSub === 'circ' ? String(idx + 1) : '')).join('');
+        }
+      } else if (m === 'fullrandom') {
+        g.innerHTML = Object.values(ptCoords).map(([x, y]) => dot(x, y, '#34d399')).join('');
+      } else if (m === 'cross') {
+        const pats = { 1: [6, 5], 2: [10, 1], 3: [6, 1], 4: [10, 5], 5: [8, 1], 6: [8, 5] };
+        const [a, b] = pats[state.crossPattern];
+        const [x1, y1] = ptCoords[a];
+        const [x2, y2] = ptCoords[b];
+        g.innerHTML = `<path d="M 160 186 L ${x1} ${y1}" stroke="#10b981" stroke-width="2" class="animate-dash" /><path d="M 160 186 L ${x2} ${y2}" stroke="#f59e0b" stroke-width="2" class="animate-dash" />` + dot(x1, y1, '#10b981', '1') + dot(x2, y2, '#f59e0b', '2');
+      } else if (m === 'four') {
+        const order = [10, 6, 1, 5];
+        const coords = order.map(pt => ptCoords[pt]);
+        const loopPath = `M ${coords[0][0]} ${coords[0][1]} L ${coords[1][0]} ${coords[1][1]} L ${coords[2][0]} ${coords[2][1]} L ${coords[3][0]} ${coords[3][1]} Z`;
+        g.innerHTML = `<path d="${loopPath}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" stroke-opacity="0.7" />` + order.map((pt, idx) => dot(coords[idx][0], coords[idx][1], idx < 2 ? '#10b981' : '#f59e0b', String(idx + 1))).join('');
+      }
+    }
+
+    function mapRange(val, inMin, inMax, outMin, outMax) {
+      return outMin + ((val - inMin) * (outMax - outMin)) / (inMax - inMin);
+    }
+    function lrToLabel(lr) {
+      return lr < 1250 ? 'שמאל' : lr > 1930 ? 'ימין' : 'מרכז';
+    }
+    function updateDiagCourt() {
+      const b1Lr = parseInt(document.getElementById('b1-lr').value, 10);
+      const b1Spd = parseInt(document.getElementById('b1-spd').value, 10);
+      const b2Lr = parseInt(document.getElementById('b2-lr').value, 10);
+      const b2Spd = parseInt(document.getElementById('b2-spd').value, 10);
+      document.getElementById('b1-lr-val').textContent = b1Lr;
+      document.getElementById('b1-spd-val').textContent = b1Spd;
+      document.getElementById('b1-summary').textContent = `${lrToLabel(b1Lr)} • מהירות ${b1Spd}`;
+      document.getElementById('b2-lr-val').textContent = b2Lr;
+      document.getElementById('b2-spd-val').textContent = b2Spd;
+      document.getElementById('b2-summary').textContent = `${lrToLabel(b2Lr)} • מהירות ${b2Spd}`;
+      const x1 = mapRange(b1Lr, 420, 2760, 48, 272);
+      const y1 = mapRange(b1Spd, 20, 140, 166, 26);
+      const x2 = mapRange(b2Lr, 420, 2760, 48, 272);
+      const y2 = mapRange(b2Spd, 20, 140, 166, 26);
+      document.getElementById('diag-ball-1').setAttribute('transform', `translate(${x1.toFixed(1)}, ${y1.toFixed(1)})`);
+      document.getElementById('diag-ball-2').setAttribute('transform', `translate(${x2.toFixed(1)}, ${y2.toFixed(1)})`);
+      document.getElementById('diag-path-1').setAttribute('d', `M 160 193 Q ${((160+x1)/2).toFixed(1)} ${((193+y1)/2 - 12).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+      document.getElementById('diag-path-2').setAttribute('d', `M 160 193 Q ${((160+x2)/2).toFixed(1)} ${((193+y2)/2 - 8).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    }
+
+    function renderCustomBuilder() {
+      const container = document.getElementById('custom-balls-container');
+      container.innerHTML = state.customBalls.map((b, idx) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-black text-xs flex items-center justify-center">${idx + 1}</span>
+              <span class="font-bold text-xs text-white">כדור ${idx + 1}</span>
+              <span class="text-[11px] text-slate-400">(${lrToLabel(b.lr)} • מהירות ${b.speed})</span>
+            </div>
+            ${state.customBalls.length > 2 ? `<button type="button" data-rm-ball="${idx}" class="text-[11px] font-bold text-rose-400 px-2 py-0.5 rounded-lg bg-rose-500/10">הסר</button>` : ''}
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]"><span class="text-slate-400">כיוון אופקי</span><span class="font-mono text-emerald-400">${b.lr}</span></div>
+            <input type="range" min="420" max="2760" step="10" value="${b.lr}" data-cidx="${idx}" data-cfield="lr" class="w-full" dir="ltr" />
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]"><span class="text-slate-400">מהירות (20–140)</span><span class="font-mono text-amber-400">${b.speed}</span></div>
+            <input type="range" min="20" max="140" step="5" value="${b.speed}" data-cidx="${idx}" data-cfield="speed" class="w-full slider-amber" dir="ltr" />
+          </div>
+        </div>
+      `).join('');
+
+      const svgG = document.getElementById('custom-court-targets');
+      svgG.innerHTML = state.customBalls.map((b, idx) => {
+        const x = mapRange(b.lr, 420, 2760, 48, 272);
+        const y = mapRange(b.speed, 20, 140, 158, 24);
+        const col = b.speed >= 85 ? '#10b981' : '#f59e0b';
+        return `<g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})"><circle r="11" fill="${col}" stroke="#ffffff" stroke-width="1.8" /><text y="4" text-anchor="middle" fill="#022c22" font-size="11" font-weight="900">${idx + 1}</text></g>`;
+      }).join('');
+
+      container.querySelectorAll('input[data-cidx]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const i = parseInt(e.target.dataset.cidx, 10);
+          const field = e.target.dataset.cfield;
+          const val = parseInt(e.target.value, 10);
+          state.customBalls[i][field] = field === 'lr' ? clampLR(val) : Math.max(20, Math.min(140, val));
+          renderCustomBuilder();
+          enforceFreqLimit(true);
+        });
+      });
+      container.querySelectorAll('button[data-rm-ball]').forEach(btn => {
+        btn.addEventListener('click', () => { state.customBalls.splice(parseInt(btn.dataset.rmBall, 10), 1); renderCustomBuilder(); enforceFreqLimit(true); });
+      });
+    }
+
+    function loadPresets() { try { return JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]'); } catch { return []; } }
+    function renderPresets() {
+      const list = document.getElementById('presets-list');
+      const presets = loadPresets();
+      if (!presets.length) { list.innerHTML = '<span class="text-[11px] text-slate-500">אין עדיין תרגילים שמורים</span>'; return; }
+      list.innerHTML = presets.map((p, i) => `<div class="inline-flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1 text-xs"><button type="button" data-load-preset="${i}" class="font-bold text-emerald-300">${p.name} (${p.balls.length})</button><button type="button" data-del-preset="${i}" class="text-slate-500 hover:text-rose-400 font-bold px-1">×</button></div>`).join('');
+      list.querySelectorAll('button[data-load-preset]').forEach(btn => btn.addEventListener('click', () => { const p = loadPresets()[parseInt(btn.dataset.loadPreset, 10)]; if (p) { state.customBalls = JSON.parse(JSON.stringify(p.balls)); renderCustomBuilder(); enforceFreqLimit(true); showToast(`נטען "${p.name}"`, 'success'); } }));
+      list.querySelectorAll('button[data-del-preset]').forEach(btn => btn.addEventListener('click', () => { const arr = loadPresets(); arr.splice(parseInt(btn.dataset.delPreset, 10), 1); localStorage.setItem(PRESETS_KEY, JSON.stringify(arr)); renderPresets(); }));
+    }
+
+    function renderBallCountPills() {
+      const wrap = document.getElementById('ball-count-pills');
+      wrap.innerHTML = BALL_COUNTS.map(c => `<button type="button" data-bcount="${c.val}" class="px-3 py-1 rounded-xl text-xs font-bold border shrink-0 transition ${state.ballCount === c.val ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'}">${c.label}</button>`).join('');
+      wrap.querySelectorAll('button[data-bcount]').forEach(btn => btn.addEventListener('click', () => { state.ballCount = parseInt(btn.dataset.bcount, 10); document.getElementById('ball-count-label').textContent = state.ballCount === 0 ? 'רצוף (ללא הגבלה)' : `${state.ballCount} כדורים לסט`; renderBallCountPills(); sendBallCount(state.ballCount); }));
+    }
+
+    function setConnectingUI(connecting) {
+      const btn = document.getElementById('btn-connect');
+      btn.disabled = connecting;
+      document.getElementById('btn-connect-text').textContent = connecting ? 'מתחבר...' : (isConnected ? 'נתק מהמכונה' : 'התחבר למכונה (PB)');
+    }
+
+    function updateConnectionUI(connected, name = '') {
+      const btn = document.getElementById('btn-connect');
+      const dot = document.getElementById('status-dot');
+      const txt = document.getElementById('status-text');
+      const badge = document.getElementById('status-badge');
+      btn.disabled = false;
+      if (connected) {
+        btn.className = 'col-span-2 py-2.5 px-3 rounded-xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-rose-400 border border-rose-500/30 transition flex items-center justify-center gap-1.5';
+        document.getElementById('btn-connect-text').textContent = 'נתק מהמכונה';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        txt.textContent = `מחובר: ${name}`;
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else {
+        btn.className = 'col-span-2 py-2.5 px-3 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5';
+        document.getElementById('btn-connect-text').textContent = 'התחבר למכונה (PB)';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        txt.textContent = 'מנותק';
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700';
+        document.getElementById('battery-widget').classList.add('hidden');
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = { success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200', error: 'bg-rose-950/95 border-rose-500/50 text-rose-200', info: 'bg-slate-900/95 border-slate-700 text-slate-200' };
+      el.className = `px-4 py-2.5 rounded-xl border shadow-xl text-xs font-bold text-center transition-all duration-300 ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; setTimeout(() => el.remove(), 250); }, 2600);
+    }
+
+    function addDebugLog(text, type = 'info') {
+      const log = document.getElementById('debug-log');
+      const line = document.createElement('div');
+      const now = new Date().toLocaleTimeString('he-IL', { hour12: false });
+      const colors = { tx: 'text-emerald-400', rx: 'text-sky-400', demo: 'text-amber-300', err: 'text-rose-400', info: 'text-slate-400' };
+      line.className = colors[type] || 'text-slate-300';
+      line.textContent = `[${now}] ${text}`;
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    document.getElementById('btn-connect').addEventListener('click', () => connectBLE(false));
+    document.getElementById('btn-scan-all').addEventListener('click', () => connectBLE(true));
+    document.getElementById('chk-demo-mode').addEventListener('change', e => { state.demoMode = e.target.checked; showToast(state.demoMode ? 'מצב הדגמה הופעל' : 'מצב הדגמה כבוי', 'info'); });
+
+    document.getElementById('global-freq').addEventListener('input', e => {
+      const maxFreq = getMaxAllowedFreq();
+      let val = parseInt(e.target.value, 10);
+      if (val > maxFreq) { val = maxFreq; e.target.value = maxFreq; }
+      state.freqLevel = val;
+      updateFreqUI();
+    });
+    document.getElementById('global-freq').addEventListener('change', () => sendFrequency(state.freqLevel));
+    document.getElementById('btn-freq-dec').addEventListener('click', () => { if (state.freqLevel > 1) { state.freqLevel--; updateFreqUI(); sendFrequency(state.freqLevel); } });
+    document.getElementById('btn-freq-inc').addEventListener('click', () => { const maxFreq = getMaxAllowedFreq(); if (state.freqLevel < maxFreq) { state.freqLevel++; updateFreqUI(); sendFrequency(state.freqLevel); } });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.tab !== state.activeTab) autoStopIfRunning();
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === state.activeTab;
+          b.className = `tab-btn py-2 px-1 rounded-xl text-xs transition ${active ? 'font-extrabold bg-emerald-500 text-slate-950 shadow' : 'font-bold text-slate-400 hover:text-white'}`;
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `panel-${state.activeTab}`));
+        enforceFreqLimit(true);
+      });
+    });
+
+    document.getElementById('btn-safety-pill').addEventListener('click', () => document.getElementById('safety-modal').classList.remove('hidden'));
+    document.getElementById('btn-close-safety').addEventListener('click', () => document.getElementById('safety-modal').classList.add('hidden'));
+    document.getElementById('btn-close-fault').addEventListener('click', () => document.getElementById('fault-modal').classList.add('hidden'));
+
+    document.getElementById('btn-sim-wheel').addEventListener('click', () => triggerFaultProtection(1));
+    document.getElementById('btn-sim-jam').addEventListener('click', () => triggerFaultProtection(2));
+    document.getElementById('btn-sim-batt').addEventListener('click', () => { updateBatteryUI(25); showToast('סימולציה: סוללה ירדה ל-25%', 'error'); });
+
+    ['b1-lr', 'b1-spd', 'b2-lr', 'b2-spd'].forEach(id => document.getElementById(id).addEventListener('input', updateDiagCourt));
+    document.getElementById('btn-swap-sides').addEventListener('click', () => {
+      const a = document.getElementById('b1-lr');
+      const b = document.getElementById('b2-lr');
+      [a.value, b.value] = [b.value, a.value];
+      updateDiagCourt();
+      showToast('הצדדים הוחלפו!', 'info');
+    });
+
+    document.getElementById('btn-add-custom-ball').addEventListener('click', () => {
+      if (state.customBalls.length >= 8) { showToast('ניתן להוסיף עד 8 כדורים', 'error'); return; }
+      state.customBalls.push({ lr: 1590, speed: 80 });
+      renderCustomBuilder();
+      enforceFreqLimit(true);
+    });
+    document.getElementById('btn-save-preset').addEventListener('click', () => {
+      const inp = document.getElementById('preset-name-input');
+      const name = inp.value.trim();
+      if (!name) { showToast('הזן שם לתרגיל', 'error'); return; }
+      const arr = loadPresets();
+      arr.push({ name, balls: JSON.parse(JSON.stringify(state.customBalls)) });
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(arr));
+      inp.value = '';
+      renderPresets();
+      showToast(`התרגיל "${name}" נשמר`, 'success');
+    });
+
+    document.getElementById('chk-pb9-mode').addEventListener('change', e => { state.pb9Mode = e.target.checked; });
+    document.getElementById('chk-invert-lr').addEventListener('change', e => { state.invertLR = e.target.checked; });
+    document.getElementById('chk-sync-base-pts').addEventListener('change', e => { state.syncBasePts = e.target.checked; });
+    document.getElementById('btn-check-battery').addEventListener('click', () => enqueuePacket(new Uint8Array([0xAA, 103, 0, 0, 0, 0, 0, 0, 103, 0xA5]), 'Manual Battery Check', 95));
+    document.getElementById('btn-reinit-pb9').addEventListener('click', () => { runPB9InitSequence(); showToast('נשלחה סדרת אתחול PB9', 'info'); });
+    document.getElementById('btn-clear-log').addEventListener('click', () => { document.getElementById('debug-log').innerHTML = '<div class="text-slate-500">// היומן נוקה</div>'; });
+    document.getElementById('btn-copy-log').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = document.getElementById('debug-log').innerText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('היומן הועתק ללוח', 'success');
+    });
+
+    document.getElementById('btn-global-start').addEventListener('click', handleGlobalStart);
+    document.getElementById('btn-global-stop').addEventListener('click', sendStop);
+
+    renderBallCountPills();
+    enforceFreqLimit(false);
+    updateDiagCourt();
+    renderOrigModeGrid();
+    renderOrigModeControls();
+    renderOrigCourt();
+    renderCustomBuilder();
+    renderPresets();
+  </script>
+</body>
+</html>
