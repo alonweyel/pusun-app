@@ -14,19 +14,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify required files exist
+      - name: Verify and locate source files
         run: |
           set -e
           ls -la
-          if [ ! -f MainActivity.kt ]; then
-            echo "ERROR: MainActivity.kt not found in repository root!"
+
+          KT_SRC=""
+          for f in "MainActivity.kt" "mainactivity_kt.kt" "mainactivity.kt"; do
+            if [ -f "$f" ]; then
+              KT_SRC="$f"
+              break
+            fi
+          done
+
+          HTML_SRC=""
+          for f in "pusun-pb-mini-pro.html" "pusun_pb_mini_pro.html"; do
+            if [ -f "$f" ]; then
+              HTML_SRC="$f"
+              break
+            fi
+          done
+
+          if [ -z "$KT_SRC" ]; then
+            echo "ERROR: Kotlin source file not found in repository root!"
             exit 1
           fi
-          if [ ! -f pusun-pb-mini-pro.html ]; then
-            echo "ERROR: pusun-pb-mini-pro.html not found in repository root!"
+          if [ -z "$HTML_SRC" ]; then
+            echo "ERROR: HTML source file not found in repository root!"
             exit 1
           fi
-          echo "All required source files found."
+
+          echo "KT_SRC=$KT_SRC" >> "$GITHUB_ENV"
+          echo "HTML_SRC=$HTML_SRC" >> "$GITHUB_ENV"
+          echo "Found source files: $KT_SRC and $HTML_SRC"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -41,8 +61,8 @@ jobs:
           mkdir -p app/src/main/assets
           mkdir -p gradle/wrapper
 
-          cp MainActivity.kt app/src/main/java/com/example/pusuncontroller/MainActivity.kt
-          cp pusun-pb-mini-pro.html app/src/main/assets/pusun-pb-mini-pro.html
+          cp "$KT_SRC" app/src/main/java/com/example/pusuncontroller/MainActivity.kt
+          cp "$HTML_SRC" app/src/main/assets/pusun-pb-mini-pro.html
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
