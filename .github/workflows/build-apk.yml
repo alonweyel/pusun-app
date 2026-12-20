@@ -1,159 +1,55 @@
-name: Build Pusun PB-Mini Pro APK
-
-on:
-  push:
-     branches: [ main, master ]
-workflow_dispatch:
-
-jobs:
-build-apk:
-runs-on: ubuntu-latest
-
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
-
-  - name: Verify required files exist
-    run: |
-      if [ ! -f "MainActivity.kt" ]; then
-        echo "ERROR: MainActivity.kt not found in repository root!"
-        exit 1
-      fi
-      if [ ! -f "pusun-pb-mini-pro.html" ]; then
-        echo "ERROR: pusun-pb-mini-pro.html not found in repository root!"
-        exit 1
-      fi
-      echo "All required source files found."
-
-  - name: Generate Android Gradle Project Structure
-    run: |
-      mkdir -p app/src/main/java/com/example/pusuncontroller
-      mkdir -p app/src/main/assets
-
-      cp MainActivity.kt app/src/main/java/com/example/pusuncontroller/MainActivity.kt
-      cp pusun-pb-mini-pro.html app/src/main/assets/pusun-pb-mini-pro.html
-
-      cat << 'EOF' > settings.gradle
-      pluginManagement {
-          repositories {
-              google()
-              mavenCentral()
-              gradlePluginPortal()
-          }
-      }
-      dependencyResolutionManagement {
-          repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-          repositories {
-              google()
-              mavenCentral()
-          }
-      }
-      rootProject.name = "PusunController"
-      include ':app'
-      EOF
-
-      cat << 'EOF' > gradle.properties
-      org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-      android.useAndroidX=true
-      kotlin.code.style=official
-      android.nonTransitiveRClass=true
-      EOF
-
-      cat << 'EOF' > build.gradle
-      plugins {
-          id 'com.android.application' version '8.5.2' apply false
-          id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
-      }
-      EOF
-
-      cat << 'EOF' > app/build.gradle
-      plugins {
-          id 'com.android.application'
-          id 'org.jetbrains.kotlin.android'
-      }
-
-      android {
-          namespace 'com.example.pusuncontroller'
-          compileSdk 34
-
-          defaultConfig {
-              applicationId "com.example.pusuncontroller"
-              minSdk 26
-              targetSdk 34
-              versionCode 1
-              versionName "1.0"
-          }
-
-          buildTypes {
-              release {
-                  minifyEnabled false
-              }
-          }
-
-          compileOptions {
-              sourceCompatibility JavaVersion.VERSION_17
-              targetCompatibility JavaVersion.VERSION_17
-          }
-
-          kotlinOptions {
-              jvmTarget = '17'
-          }
-      }
-
-      dependencies {
-          implementation 'androidx.core:core-ktx:1.13.1'
-          implementation 'androidx.appcompat:appcompat:1.7.0'
-      }
-      EOF
-
-      cat << 'EOF' > app/src/main/AndroidManifest.xml
-      <?xml version="1.0" encoding="utf-8"?>
-      <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-          <uses-permission android:name="android.permission.INTERNET" />
-          <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-          <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-          <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
-          <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-          <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-          <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
-
-          <application
-              android:allowBackup="true"
-              android:icon="@android:drawable/sym_def_app_icon"
-              android:label="Pusun PB-Mini Pro"
-              android:supportsRtl="true"
-              android:theme="@style/Theme.AppCompat.NoActionBar">
-              <activity
-                  android:name=".MainActivity"
-                  android:exported="true"
-                  android:screenOrientation="portrait">
-                  <intent-filter>
-                      <action android:name="android.intent.action.MAIN" />
-                      <category android:name="android.intent.category.LAUNCHER" />
-                  </intent-filter>
-              </activity>
-          </application>
-
-      </manifest>
-      EOF
-
-  - name: Set up JDK 17
-    uses: actions/setup-java@v4
-    with:
-      java-version: '17'
-      distribution: 'temurin'
-
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.7'
-
-  - name: Build Debug APK
-    run: gradle assembleDebug --no-daemon
-
-  - name: Upload APK Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: Pusun-PB-Mini-Pro-APK
-      path: app/build/outputs/apk/debug/app-debug.apk
+{
+"name": "Build Pusun PB-Mini Pro APK",
+"on": {
+"push": {
+"branches": ["main", "master"]
+},
+"workflow_dispatch": {}
+},
+"jobs": {
+"build-apk": {
+"runs-on": "ubuntu-latest",
+"steps": [
+{
+"name": "Checkout repository",
+"uses": "actions/checkout@v4"
+},
+{
+"name": "Verify required files exist",
+"run": "if [ ! -f MainActivity.kt ]; then echo 'ERROR: MainActivity.kt not found in repository root!'; exit 1; fi\nif [ ! -f pusun-pb-mini-pro.html ]; then echo 'ERROR: pusun-pb-mini-pro.html not found in repository root!'; exit 1; fi\necho 'All required source files found.'"
+},
+{
+"name": "Generate Android Gradle Project Structure",
+"run": "mkdir -p app/src/main/java/com/example/pusuncontroller\nmkdir -p app/src/main/assets\ncp MainActivity.kt app/src/main/java/com/example/pusuncontroller/MainActivity.kt\ncp pusun-pb-mini-pro.html app/src/main/assets/pusun-pb-mini-pro.html\n\ncat << 'EOF' > settings.gradle\npluginManagement {\n    repositories {\n        google()\n        mavenCentral()\n        gradlePluginPortal()\n    }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories {\n        google()\n        mavenCentral()\n    }\n}\nrootProject.name = 'PusunController'\ninclude ':app'\nEOF\n\ncat << 'EOF' > gradle.properties\norg.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\nandroid.nonTransitiveRClass=true\nEOF\n\ncat << 'EOF' > build.gradle\nplugins {\n    id 'com.android.application' version '8.5.2' apply false\n    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false\n}\nEOF\n\ncat << 'EOF' > app/build.gradle\nplugins {\n    id 'com.android.application'\n    id 'org.jetbrains.kotlin.android'\n}\nandroid {\n    namespace 'com.example.pusuncontroller'\n    compileSdk 34\n    defaultConfig {\n        applicationId 'com.example.pusuncontroller'\n        minSdk 26\n        targetSdk 34\n        versionCode 1\n        versionName '1.0'\n    }\n    buildTypes {\n        release {\n            minifyEnabled false\n        }\n    }\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n    kotlinOptions {\n        jvmTarget = '17'\n    }\n}\ndependencies {\n    implementation 'androidx.core:core-ktx:1.13.1'\n    implementation 'androidx.appcompat:appcompat:1.7.0'\n}\nEOF\n\ncat << 'EOF' > app/src/main/AndroidManifest.xml\n\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />\n    <application\n        android:allowBackup="true"\n        android:icon="@android:drawable/sym_def_app_icon"\n        android:label="Pusun PB-Mini Pro"\n        android:supportsRtl="true"\n        android:theme="@style/Theme.AppCompat.NoActionBar">\n        <activity\n            android:name=".MainActivity"\n            android:exported="true"\n            android:screenOrientation="portrait">\n            \n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            \n        \n    \n\nEOF"
+},
+{
+"name": "Set up JDK 17",
+"uses": "actions/setup-java@v4",
+"with": {
+"java-version": "17",
+"distribution": "temurin"
+}
+},
+{
+"name": "Setup Gradle",
+"uses": "gradle/actions/setup-gradle@v4",
+"with": {
+"gradle-version": "8.7"
+}
+},
+{
+"name": "Build Debug APK",
+"run": "gradle assembleDebug --no-daemon"
+},
+{
+"name": "Upload APK Artifact",
+"uses": "actions/upload-artifact@v4",
+"with": {
+"name": "Pusun-PB-Mini-Pro-APK",
+"path": "app/build/outputs/apk/debug/app-debug.apk"
+}
+}
+]
+}
+}
+}
